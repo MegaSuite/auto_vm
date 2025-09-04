@@ -1,0 +1,94 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}控制面板 - 智能售货机管理系统{% endblock %}
+
+{% block page_title %}控制面板{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people text-primary"></i> 用户管理</h5>
+                <p class="card-text">管理系统用户、查看用户信息。</p>
+                <a href="{% url 'user_list' %}" class="btn btn-primary">进入管理</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-box-seam text-success"></i> 售货机管理</h5>
+                <p class="card-text">管理售货机设备、监控状态。</p>
+                <a href="#" class="btn btn-success">进入管理</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-clipboard-data text-info"></i> 销售统计</h5>
+                <p class="card-text">查看销售数据和统计报表。</p>
+                <a href="#" class="btn btn-info">查看报表</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                系统状态
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 text-center">
+                            <h3 class="text-primary" id="userCount">-</h3>
+                            <p class="mb-0">用户数量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 text-center">
+                            <h3 class="text-success">0</h3>
+                            <p class="mb-0">售货机数量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 text-center">
+                            <h3 class="text-info">0</h3>
+                            <p class="mb-0">在线设备</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 text-center">
+                            <h3 class="text-warning">0</h3>
+                            <p class="mb-0">今日销售额</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simple AJAX to get user count from the API
+    fetch('/api/user/count/')
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            }
+            throw new Error('Network response was not ok.');
+        })
+        .then(data => {
+            document.getElementById('userCount').textContent = data.count;
+        })
+        .catch(error => {
+            console.error('Error fetching user count:', error);
+        });
+</script>
+{% endblock %}

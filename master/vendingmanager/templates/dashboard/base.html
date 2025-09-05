@@ -126,6 +126,12 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {% if active_menu == 'products' %}active{% endif %}" href="{% url 'product-list' %}">
+                                <i class="bi bi-cart"></i>
+                                商品管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="#">
                                 <i class="bi bi-box-seam"></i>
                                 售货机管理

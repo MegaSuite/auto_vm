@@ -53,7 +53,7 @@ pip install -r requirements.txt
 ```bash
 cd master
 source .venv/bin/activate
-python manage.py runserver 0.0.0.0:8000
+python manage.py runserver 0.0.0.0:8001
 ```
 
 ### 数据库迁移

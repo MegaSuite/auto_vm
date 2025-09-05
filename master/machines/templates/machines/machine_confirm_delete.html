@@ -1,0 +1,89 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}删除售货机 - 智能售货机管理系统{% endblock %}
+{% block page_title %}删除售货机{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> 确认删除
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    您确定要删除以下售货机吗？此操作不可撤销。
+                </p>
+                
+                <div class="bg-light p-3 rounded mb-3">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <strong>售货机ID:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            <code>{{ machine.machine_id }}</code>
+                        </div>
+                    </div>
+                    <hr class="my-2">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <strong>安装地址:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ machine.address }}
+                        </div>
+                    </div>
+                    <hr class="my-2">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <strong>当前状态:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {% if machine.status == 'active' %}
+                                <span class="badge bg-success">在线</span>
+                            {% elif machine.status == 'inactive' %}
+                                <span class="badge bg-secondary">离线</span>
+                            {% elif machine.status == 'maintenance' %}
+                                <span class="badge bg-warning">维护中</span>
+                            {% elif machine.status == 'error' %}
+                                <span class="badge bg-danger">故障</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <hr class="my-2">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <strong>注册时间:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ machine.created_at|date:"Y年m月d日 H:i:s" }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>注意：</strong>删除后，该售货机的所有相关数据将被标记为已删除，但仍会保留在数据库中以供审计。
+                </div>
+                
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'machine_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> 取消
+                    </a>
+                    <a href="{% url 'machine_detail' machine.pk %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-eye"></i> 查看详情
+                    </a>
+                    <form method="post" action="{% url 'machine_delete' machine.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> 确认删除
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

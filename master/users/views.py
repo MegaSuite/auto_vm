@@ -3,13 +3,14 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.http import Http404
+from django.db.models import Q
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
 from .models import User
 from .serializers import UserSerializer
-from django import forms
+from .forms import UserForm, UserSearchForm
 
 # Create your views here.
 
@@ -42,25 +43,34 @@ class UserDeleteView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 # Web Panel Views
-class UserForm(forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ['username', 'phone']
-        widgets = {
-            'username': forms.TextInput(attrs={'class': 'form-control'}),
-            'phone': forms.TextInput(attrs={'class': 'form-control'}),
-        }
-
 class UserListView(ListView):
     model = User
     template_name = 'users/user_list.html'
-    context_object_name = 'users'
+    context_object_name = 'page_obj'
+    paginate_by = 10
     
     def get_queryset(self):
-        return User.objects.all().order_by('-created_time')
+        queryset = User.objects.all().order_by('-created_time')
+        search = self.request.GET.get('search', None)
+        status_filter = self.request.GET.get('status', None)
+        
+        if search:
+            queryset = queryset.filter(
+                Q(username__icontains=search) | 
+                Q(phone__icontains=search)
+            )
+        
+        if status_filter == 'active':
+            queryset = queryset.filter(is_deleted=False)
+        elif status_filter == 'deleted':
+            queryset = queryset.filter(is_deleted=True)
+            
+        return queryset
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['search_form'] = UserSearchForm(self.request.GET)
+        context['total_count'] = self.get_queryset().count()
         context['active_menu'] = 'users'
         return context
 

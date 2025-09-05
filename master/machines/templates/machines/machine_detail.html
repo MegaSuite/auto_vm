@@ -1,0 +1,149 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}售货机详情 - 智能售货机管理系统{% endblock %}
+{% block page_title %}售货机详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">基本信息</h5>
+                <div>
+                    <a href="{% url 'machine_edit' machine.pk %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil"></i> 编辑
+                    </a>
+                    <a href="{% url 'machine_confirm_delete' machine.pk %}" class="btn btn-danger btn-sm">
+                        <i class="bi bi-trash"></i> 删除
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>售货机ID:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        <code>{{ machine.machine_id }}</code>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>安装地址:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ machine.address }}
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>当前状态:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {% if machine.status == 'active' %}
+                            <span class="badge bg-success">在线</span>
+                        {% elif machine.status == 'inactive' %}
+                            <span class="badge bg-secondary">离线</span>
+                        {% elif machine.status == 'maintenance' %}
+                            <span class="badge bg-warning">维护中</span>
+                        {% elif machine.status == 'error' %}
+                            <span class="badge bg-danger">故障</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>在线状态:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {% if machine.is_online %}
+                            <i class="bi bi-circle-fill text-success"></i> 在线
+                        {% else %}
+                            <i class="bi bi-circle-fill text-secondary"></i> 离线
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>注册时间:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ machine.created_at|date:"Y年m月d日 H:i:s" }}
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>最后更新:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ machine.updated_at|date:"Y年m月d日 H:i:s" }}
+                    </div>
+                </div>
+                {% if machine.last_heartbeat %}
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>最后心跳:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ machine.last_heartbeat|date:"Y年m月d日 H:i:s" }}
+                    </div>
+                </div>
+                {% endif %}
+                {% if machine.description %}
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>描述信息:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ machine.description|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">操作记录</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center text-muted">
+                    <i class="bi bi-clock-history display-4"></i>
+                    <p class="mt-2">操作记录功能开发中</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">快速操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'machine_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> 返回列表
+                    </a>
+                    <a href="{% url 'machine_edit' machine.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil"></i> 编辑信息
+                    </a>
+                    <button type="button" class="btn btn-outline-success" disabled>
+                        <i class="bi bi-arrow-clockwise"></i> 重启设备
+                    </button>
+                    <button type="button" class="btn btn-outline-warning" disabled>
+                        <i class="bi bi-gear"></i> 远程配置
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

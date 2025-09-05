@@ -48,3 +48,21 @@ class ProductForm(forms.ModelForm):
             product.save()
         
         return product
+
+
+class ProductSearchForm(forms.Form):
+    """商品搜索表单"""
+    search = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '搜索商品名称或类别...'
+        })
+    )
+    category = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '筛选类别...'
+        })
+    )

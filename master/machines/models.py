@@ -1,0 +1,77 @@
+from django.db import models
+from django.utils import timezone
+
+
+class Machine(models.Model):
+    """售货机模型"""
+    machine_id = models.CharField(
+        max_length=50, 
+        unique=True, 
+        verbose_name="售货机ID",
+        help_text="售货机的唯一标识符"
+    )
+    address = models.CharField(
+        max_length=200, 
+        verbose_name="安装地址",
+        help_text="售货机的安装位置地址"
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('active', '在线'),
+            ('inactive', '离线'),
+            ('maintenance', '维护中'),
+            ('error', '故障'),
+        ],
+        default='inactive',
+        verbose_name="状态"
+    )
+    last_heartbeat = models.DateTimeField(
+        null=True, 
+        blank=True, 
+        verbose_name="最后心跳时间"
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True, 
+        verbose_name="注册时间"
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True, 
+        verbose_name="更新时间"
+    )
+    is_deleted = models.BooleanField(
+        default=False, 
+        verbose_name="已删除"
+    )
+    description = models.TextField(
+        blank=True, 
+        null=True, 
+        verbose_name="描述",
+        help_text="售货机的额外描述信息"
+    )
+
+    class Meta:
+        verbose_name = "售货机"
+        verbose_name_plural = "售货机管理"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.machine_id} - {self.address}"
+
+    def delete(self, using=None, keep_parents=False):
+        """软删除"""
+        self.is_deleted = True
+        self.save()
+
+    def restore(self):
+        """恢复已删除的售货机"""
+        self.is_deleted = False
+        self.save()
+
+    @property
+    def is_online(self):
+        """判断售货机是否在线"""
+        if not self.last_heartbeat:
+            return False
+        # 如果超过5分钟没有心跳，认为离线
+        return (timezone.now() - self.last_heartbeat).seconds < 300

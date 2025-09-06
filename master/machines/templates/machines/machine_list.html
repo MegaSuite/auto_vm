@@ -46,7 +46,7 @@
                             <th>售货机ID</th>
                             <th>安装地址</th>
                             <th>状态</th>
-                            <th>在线状态</th>
+                            <th>最后心跳时间</th>
                             <th>注册时间</th>
                             <th>操作</th>
                         </tr>
@@ -70,10 +70,15 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if machine.is_online %}
-                                    <i class="bi bi-circle-fill text-success" title="在线"></i>
+                                {% if machine.last_heartbeat %}
+                                    {{ machine.last_heartbeat|date:"Y-m-d H:i:s" }}
+                                    {% if machine.is_online %}
+                                        <i class="bi bi-circle-fill text-success" title="在线"></i>
+                                    {% else %}
+                                        <i class="bi bi-circle-fill text-secondary" title="离线"></i>
+                                    {% endif %}
                                 {% else %}
-                                    <i class="bi bi-circle-fill text-secondary" title="离线"></i>
+                                    <span class="text-muted">暂无数据</span>
                                 {% endif %}
                             </td>
                             <td>{{ machine.created_at|date:"Y-m-d H:i" }}</td>
@@ -84,6 +89,9 @@
                                     </a>
                                     <a href="{% url 'machine_edit' machine.pk %}" class="btn btn-outline-primary" title="编辑">
                                         <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'inventory_list' machine.pk %}" class="btn btn-outline-success" title="库存管理">
+                                        <i class="bi bi-box-seam"></i>
                                     </a>
                                     <a href="{% url 'machine_confirm_delete' machine.pk %}" class="btn btn-outline-danger" title="删除">
                                         <i class="bi bi-trash"></i>

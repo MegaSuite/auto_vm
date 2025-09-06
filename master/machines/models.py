@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from products.models import Product
 
 
 class Machine(models.Model):
@@ -75,3 +76,41 @@ class Machine(models.Model):
             return False
         # 如果超过5分钟没有心跳，认为离线
         return (timezone.now() - self.last_heartbeat).seconds < 300
+
+
+class Inventory(models.Model):
+    """售货机库存模型"""
+    machine = models.ForeignKey(
+        Machine, 
+        on_delete=models.CASCADE, 
+        related_name='inventories',
+        verbose_name="售货机"
+    )
+    product = models.ForeignKey(
+        Product, 
+        on_delete=models.CASCADE, 
+        related_name='inventories',
+        verbose_name="商品"
+    )
+    quantity = models.PositiveIntegerField(
+        default=0, 
+        verbose_name="数量",
+        help_text="商品在该售货机中的库存数量"
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True, 
+        verbose_name="创建时间"
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True, 
+        verbose_name="更新时间"
+    )
+
+    class Meta:
+        verbose_name = "库存"
+        verbose_name_plural = "库存管理"
+        unique_together = ('machine', 'product')  # 每台售货机对每个商品只有一条库存记录
+        ordering = ['-updated_at']
+
+    def __str__(self):
+        return f"{self.machine.machine_id} - {self.product.name} ({self.quantity})"

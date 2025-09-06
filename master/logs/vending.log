@@ -1,0 +1,42 @@
+ERROR 2025-09-06 06:29:50,558 mqtt MQTT客户端启动失败: [Errno 111] Connection refused
+INFO 2025-09-06 06:30:48,081 mqtt MQTT客户端已启动，连接到 localhost:9000
+ERROR 2025-09-06 06:30:48,099 mqtt MQTT连接失败，返回码：5
+INFO 2025-09-06 06:31:08,142 mqtt MQTT客户端已启动，连接到 localhost:9000
+ERROR 2025-09-06 06:31:08,144 mqtt MQTT连接失败，返回码：5
+INFO 2025-09-06 06:32:42,101 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 06:32:42,103 mqtt MQTT连接成功
+INFO 2025-09-06 06:32:42,552 autoreload Watching for file changes with StatReloader
+INFO 2025-09-06 06:34:56,455 mqtt 更新售货机状态: WH-MSD-001 - active
+INFO 2025-09-06 06:36:38,119 mqtt 更新售货机状态: WH-MSD-001 - inactive
+INFO 2025-09-06 06:37:47,154 basehttp "GET /machines/ HTTP/1.1" 200 12269
+INFO 2025-09-06 06:37:52,951 basehttp "GET /machines/2/inventory/ HTTP/1.1" 200 10188
+INFO 2025-09-06 06:39:28,638 mqtt 已发送库存数据到: vending/machine/WH-MSD-001/inventory/response
+INFO 2025-09-06 06:40:38,227 mqtt 已发送库存数据到: vending/machine/WH-MSD-001/inventory/response
+INFO 2025-09-06 06:42:04,297 mqtt 更新库存: WH-MSD-001 - 蒙牛酸酸乳 - 6
+INFO 2025-09-06 06:42:20,884 mqtt 已发送库存数据到: vending/machine/WH-MSD-001/inventory/response
+INFO 2025-09-06 06:43:19,385 autoreload /root/auto_vm/master/machines/mqtt.py changed, reloading.
+INFO 2025-09-06 06:43:19,887 autoreload Watching for file changes with StatReloader
+INFO 2025-09-06 06:49:54,304 mqtt MQTT连接成功
+INFO 2025-09-06 06:49:54,305 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 06:50:38,566 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 06:50:38,566 mqtt MQTT连接成功
+INFO 2025-09-06 06:50:39,027 autoreload Watching for file changes with StatReloader
+INFO 2025-09-06 06:50:45,106 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-06 06:51:01,527 basehttp "GET /machines/ HTTP/1.1" 200 12386
+INFO 2025-09-06 06:52:01,715 mqtt 更新售货机状态: NJ-DJ-001 - active, 心跳时间已更新
+INFO 2025-09-06 06:52:11,095 basehttp "GET /machines/ HTTP/1.1" 200 12537
+INFO 2025-09-06 06:52:19,438 autoreload /root/auto_vm/master/machines/mqtt.py changed, reloading.
+INFO 2025-09-06 06:52:20,004 autoreload Watching for file changes with StatReloader
+INFO 2025-09-06 06:52:30,301 basehttp "GET /products/ HTTP/1.1" 200 10921
+INFO 2025-09-06 06:52:34,514 basehttp "GET /products/1/ HTTP/1.1" 200 8135
+INFO 2025-09-06 06:52:34,747 basehttp "GET /products/1/image/ HTTP/1.1" 200 75626
+INFO 2025-09-06 06:52:37,396 basehttp "GET /machines/ HTTP/1.1" 200 12537
+INFO 2025-09-06 06:52:39,201 basehttp "GET /machines/1/inventory/ HTTP/1.1" 200 11536
+INFO 2025-09-06 06:52:42,076 basehttp "GET /machines/2/inventory/ HTTP/1.1" 200 10188
+INFO 2025-09-06 06:54:41,249 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 06:54:41,251 mqtt MQTT连接成功
+INFO 2025-09-06 06:54:41,754 autoreload Watching for file changes with StatReloader
+INFO 2025-09-06 06:54:48,452 basehttp "GET /machines/ HTTP/1.1" 200 12537
+INFO 2025-09-06 06:54:51,387 basehttp "GET /machines/ HTTP/1.1" 200 12537
+INFO 2025-09-06 06:54:52,360 basehttp "GET /products/ HTTP/1.1" 200 10921
+INFO 2025-09-06 06:54:53,815 basehttp "GET /users/ HTTP/1.1" 200 12094

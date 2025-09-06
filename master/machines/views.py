@@ -5,8 +5,14 @@ from django.db.models import Q
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
-from .models import Machine
-from .forms import MachineForm, MachineSearchForm
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
+import json
+from .models import Machine, Inventory
+from products.models import Product
+from .forms import MachineForm, MachineSearchForm, InventoryForm, InventoryUpdateForm
+from . import mqtt
 
 
 def machine_list(request):
@@ -131,3 +137,194 @@ def machine_count_api(request):
         })
     
     return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+# 库存管理
+def inventory_list(request, machine_pk):
+    """库存管理列表"""
+    machine = get_object_or_404(Machine, pk=machine_pk, is_deleted=False)
+    inventories = Inventory.objects.filter(machine=machine)
+    
+    # 分页
+    paginator = Paginator(inventories, 10)  # 每页显示10条
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    context = {
+        'active_menu': 'machines',
+        'machine': machine,
+        'page_obj': page_obj,
+        'total_count': inventories.count(),
+    }
+    return render(request, 'machines/inventory_list.html', context)
+
+
+def inventory_add(request, machine_pk):
+    """添加库存"""
+    machine = get_object_or_404(Machine, pk=machine_pk, is_deleted=False)
+    
+    if request.method == 'POST':
+        form = InventoryForm(request.POST, machine=machine)
+        if form.is_valid():
+            inventory = form.save(commit=False)
+            inventory.machine = machine
+            inventory.save()
+            messages.success(request, f'商品 {inventory.product.name} 已添加到售货机 {machine.machine_id}！')
+            return redirect('inventory_list', machine_pk=machine.pk)
+    else:
+        form = InventoryForm(machine=machine)
+    
+    context = {
+        'active_menu': 'machines',
+        'form': form,
+        'machine': machine,
+        'title': '添加商品',
+        'action': '添加',
+    }
+    return render(request, 'machines/inventory_form.html', context)
+
+
+def inventory_edit(request, machine_pk, inventory_pk):
+    """编辑库存"""
+    machine = get_object_or_404(Machine, pk=machine_pk, is_deleted=False)
+    inventory = get_object_or_404(Inventory, pk=inventory_pk, machine=machine)
+    
+    if request.method == 'POST':
+        form = InventoryUpdateForm(request.POST, instance=inventory)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'商品 {inventory.product.name} 的库存已更新！')
+            return redirect('inventory_list', machine_pk=machine.pk)
+    else:
+        form = InventoryUpdateForm(instance=inventory)
+    
+    context = {
+        'active_menu': 'machines',
+        'form': form,
+        'machine': machine,
+        'inventory': inventory,
+        'title': '编辑库存',
+        'action': '更新',
+    }
+    return render(request, 'machines/inventory_edit_form.html', context)
+
+
+@require_POST
+def inventory_delete(request, machine_pk, inventory_pk):
+    """删除库存"""
+    machine = get_object_or_404(Machine, pk=machine_pk, is_deleted=False)
+    inventory = get_object_or_404(Inventory, pk=inventory_pk, machine=machine)
+    product_name = inventory.product.name
+    
+    inventory.delete()
+    messages.success(request, f'商品 {product_name} 已从售货机 {machine.machine_id} 移除！')
+    return redirect('inventory_list', machine_pk=machine.pk)
+
+
+# MQTT API接口
+@csrf_exempt
+@api_view(['POST'])
+def mqtt_inventory_update_api(request):
+    """通过API更新库存，并通过MQTT发送到相应的售货机"""
+    try:
+        data = json.loads(request.body)
+        machine_id = data.get('machine_id')
+        inventory_data = data.get('inventory')
+        
+        if not machine_id or not inventory_data:
+            return Response(
+                {'error': '缺少必要参数 machine_id 或 inventory'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # 检查售货机是否存在
+        machine = Machine.objects.filter(machine_id=machine_id, is_deleted=False).first()
+        if not machine:
+            return Response(
+                {'error': f'售货机 {machine_id} 不存在'}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        # 更新数据库库存
+        updated_items = []
+        for item in inventory_data:
+            product_id = item.get('product_id')
+            quantity = item.get('quantity')
+            
+            if product_id and quantity is not None:
+                product = Product.objects.filter(id=product_id).first()
+                if product:
+                    inventory, created = Inventory.objects.update_or_create(
+                        machine=machine,
+                        product=product,
+                        defaults={'quantity': quantity}
+                    )
+                    updated_items.append({
+                        'product_id': product_id,
+                        'product_name': product.name,
+                        'quantity': quantity,
+                        'created': created
+                    })
+        
+        # 通过MQTT发送更新
+        mqtt.publish_inventory_update(machine_id, inventory_data)
+        
+        return Response({
+            'success': True,
+            'message': f'成功更新 {len(updated_items)} 条库存记录',
+            'updated_items': updated_items
+        })
+        
+    except json.JSONDecodeError:
+        return Response(
+            {'error': '无效的JSON数据'}, 
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    except Exception as e:
+        return Response(
+            {'error': str(e)}, 
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+
+@csrf_exempt
+@api_view(['GET'])
+def mqtt_inventory_request_api(request, machine_id):
+    """请求特定售货机的库存信息"""
+    try:
+        # 检查售货机是否存在
+        machine = Machine.objects.filter(machine_id=machine_id, is_deleted=False).first()
+        if not machine:
+            return Response(
+                {'error': f'售货机 {machine_id} 不存在'}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        # 获取库存信息
+        inventories = Inventory.objects.filter(machine=machine)
+        inventory_data = []
+        
+        for inv in inventories:
+            inventory_data.append({
+                'product_id': inv.product.id,
+                'product_name': inv.product.name,
+                'quantity': inv.quantity,
+                'price': float(inv.product.price)
+            })
+        
+        # 通过MQTT请求最新库存信息
+        request_topic = f"vending/machine/{machine_id}/inventory/request"
+        mqtt.client.publish(request_topic, json.dumps({"request": "inventory"}))
+        
+        return Response({
+            'success': True,
+            'machine_id': machine_id,
+            'inventory': inventory_data,
+            'message': '库存请求已发送，此为当前数据库中的库存信息'
+        })
+        
+    except Exception as e:
+        return Response(
+            {'error': str(e)}, 
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

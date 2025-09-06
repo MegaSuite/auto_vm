@@ -1,5 +1,6 @@
 from django import forms
-from .models import Machine
+from .models import Machine, Inventory
+from products.models import Product
 
 
 class MachineForm(forms.ModelForm):
@@ -57,3 +58,51 @@ class MachineSearchForm(forms.Form):
             'class': 'form-select'
         })
     )
+
+
+class InventoryForm(forms.ModelForm):
+    """库存表单"""
+    
+    class Meta:
+        model = Inventory
+        fields = ['product', 'quantity']
+        widgets = {
+            'product': forms.Select(attrs={
+                'class': 'form-select',
+            }),
+            'quantity': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'placeholder': '请输入商品数量'
+            }),
+        }
+    
+    def __init__(self, *args, **kwargs):
+        """初始化表单，只显示未添加的商品"""
+        machine = kwargs.pop('machine', None)
+        super().__init__(*args, **kwargs)
+        
+        if machine and not self.instance.pk:
+            # 获取该售货机已添加的商品ID列表
+            existing_product_ids = Inventory.objects.filter(
+                machine=machine
+            ).values_list('product_id', flat=True)
+            
+            # 过滤掉已添加的商品
+            self.fields['product'].queryset = Product.objects.exclude(
+                id__in=existing_product_ids
+            )
+
+
+class InventoryUpdateForm(forms.ModelForm):
+    """库存更新表单"""
+    
+    class Meta:
+        model = Inventory
+        fields = ['quantity']
+        widgets = {
+            'quantity': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+            }),
+        }

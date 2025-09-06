@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Machine
+from .models import Machine, Inventory
 
 
 @admin.register(Machine)
@@ -27,3 +27,12 @@ class MachineAdmin(admin.ModelAdmin):
         return obj.is_online
     is_online.boolean = True
     is_online.short_description = '在线状态'
+
+
+@admin.register(Inventory)
+class InventoryAdmin(admin.ModelAdmin):
+    list_display = ['machine', 'product', 'quantity', 'updated_at']
+    list_filter = ['machine', 'product']
+    search_fields = ['machine__machine_id', 'product__name']
+    readonly_fields = ['created_at', 'updated_at']
+    list_per_page = 20

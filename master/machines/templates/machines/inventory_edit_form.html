@@ -1,0 +1,71 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ title }} - 库存管理 - 智能售货机管理系统{% endblock %}
+{% block page_title %}{{ title }} - {{ machine.machine_id }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'machine_list' %}">售货机管理</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'machine_detail' machine.pk %}">{{ machine.machine_id }}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'inventory_list' machine.pk %}">库存管理</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">{{ title }} - {{ inventory.product.name }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">商品名称</label>
+                        <input type="text" class="form-control" value="{{ inventory.product.name }}" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">商品分类</label>
+                        <input type="text" class="form-control" value="{{ inventory.product.category }}" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">价格</label>
+                        <input type="text" class="form-control" value="￥{{ inventory.product.price }}" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.quantity.id_for_label }}" class="form-label">库存数量</label>
+                        {{ form.quantity }}
+                        {% if form.quantity.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.quantity.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">更新该商品在售货机中的库存数量</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'inventory_list' machine.pk %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> {{ action }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

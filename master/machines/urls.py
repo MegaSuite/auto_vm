@@ -16,10 +16,15 @@ urlpatterns = [
     path('<int:machine_pk>/inventory/<int:inventory_pk>/edit/', views.inventory_edit, name='inventory_edit'),
     path('<int:machine_pk>/inventory/<int:inventory_pk>/delete/', views.inventory_delete, name='inventory_delete'),
     
+    # Web页面 - 购买记录
+    path('purchases/', views.purchase_list, name='purchase_list'),
+    path('purchases/<int:pk>/', views.purchase_detail, name='purchase_detail'),
+    
     # API接口
     path('api/count/', views.machine_count_api, name='machine_count_api'),
     
     # MQTT API接口
     path('api/mqtt/inventory/update/', views.mqtt_inventory_update_api, name='mqtt_inventory_update_api'),
     path('api/mqtt/inventory/request/<str:machine_id>/', views.mqtt_inventory_request_api, name='mqtt_inventory_request_api'),
+    path('api/mqtt/purchase/', views.mqtt_purchase_api, name='mqtt_purchase_api'),
 ]

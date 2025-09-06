@@ -1,0 +1,97 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">{{ title }}</h1>
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">销售详情信息</h6>
+            <div>
+                <a href="{% url 'purchase_list' %}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> 返回列表
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">基本信息</h6>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>ID:</th>
+                                    <td>{{ purchase.id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>用户:</th>
+                                    <td>{{ purchase.user.username }}</td>
+                                </tr>
+                                <tr>
+                                    <th>用户手机:</th>
+                                    <td>{{ purchase.user.phone }}</td>
+                                </tr>
+                                <tr>
+                                    <th>商品:</th>
+                                    <td>{{ purchase.product.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>售货机:</th>
+                                    <td>{{ purchase.machine.machine_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>售货机地址:</th>
+                                    <td>{{ purchase.machine.address }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">交易信息</h6>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>数量:</th>
+                                    <td>{{ purchase.quantity }}</td>
+                                </tr>
+                                <tr>
+                                    <th>单价:</th>
+                                    <td>¥{{ purchase.price }}</td>
+                                </tr>
+                                <tr>
+                                    <th>总价:</th>
+                                    <td>¥{{ purchase.total_amount }}</td>
+                                </tr>
+                                <tr>
+                                    <th>购买时间:</th>
+                                    <td>{{ purchase.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascript %}
+<script>
+    // 设置侧边栏活动状态
+    $(document).ready(function() {
+        $("#nav-purchases").addClass("active");
+    });
+</script>
+{% endblock %}

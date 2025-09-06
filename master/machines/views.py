@@ -4,15 +4,83 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 import json
-from .models import Machine, Inventory
+from .models import Machine, Inventory, Purchase
 from products.models import Product
 from .forms import MachineForm, MachineSearchForm, InventoryForm, InventoryUpdateForm
 from . import mqtt
+
+
+# 购买记录管理
+def purchase_list(request):
+    """购买记录列表"""
+    purchases = Purchase.objects.all()
+    
+    # 分页
+    paginator = Paginator(purchases, 10)  # 每页显示10条
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    context = {
+        'active_menu': 'purchases',
+        'page_obj': page_obj,
+        'total_count': purchases.count(),
+        'title': '销售记录'
+    }
+    return render(request, 'machines/purchase_list.html', context)
+
+
+def purchase_detail(request, pk):
+    """购买记录详情"""
+    purchase = get_object_or_404(Purchase, pk=pk)
+    
+    context = {
+        'active_menu': 'purchases',
+        'purchase': purchase,
+        'title': '销售详情'
+    }
+    return render(request, 'machines/purchase_detail.html', context)
+
+
+@csrf_exempt
+@api_view(['POST'])
+def mqtt_purchase_api(request):
+    """通过API记录购买，并通过MQTT通知售货机"""
+    try:
+        data = json.loads(request.body)
+        user_id = data.get('user_id')
+        product_id = data.get('product_id')
+        machine_id = data.get('machine_id')
+        quantity = data.get('quantity', 1)
+        
+        if not all([user_id, product_id, machine_id]):
+            return Response(
+                {'error': '缺少必要参数'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # 发送到MQTT
+        topic = f"vending/machine/{machine_id}/purchase"
+        mqtt.client.publish(topic, json.dumps(data))
+        
+        return Response({
+            'success': True,
+            'message': '购买请求已发送'
+        })
+        
+    except json.JSONDecodeError:
+        return Response(
+            {'error': '无效的JSON数据'}, 
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    except Exception as e:
+        return Response(
+            {'error': str(e)}, 
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
 
 
 def machine_list(request):

@@ -16,6 +16,7 @@
 - 售货机管理：注册、查看、编辑、删除售货机
 - 商品管理：添加、编辑、删除商品
 - 库存管理：对每台售货机添加、编辑、删除商品库存
+- 购买记录管理：记录所有销售情况，通过MQTT接收售货机的销售事件
 - MQTT通信：通过MQTT协议与售货机节点进行通信，实时更新库存
 - 使用SQLite数据库存储数据
 - 现代化仪表盘界面和RESTful API接口
@@ -27,6 +28,7 @@
 - 用户管理功能：查看列表、添加、编辑、删除和恢复
 - 售货机管理：查看列表、添加、编辑、删除售货机
 - 库存管理：在售货机详情页可进入库存管理页面
+- 销售记录：查看所有购买记录、查看详情
 - Django Admin: http://localhost:8001/admin/
 
 ### API接口
@@ -65,6 +67,7 @@
 - `vending/machine/{machine_id}/inventory/request`: 请求库存
 - `vending/machine/{machine_id}/inventory/response`: 响应库存请求
 - `vending/machine/{machine_id}/status`: 更新售货机状态
+- `vending/machine/{machine_id}/purchase`: 购买事件
 
 #### 库存更新消息格式
 
@@ -87,6 +90,16 @@
 {
   "status": "active",
   "timestamp": "2025-09-06T14:30:00"
+}
+```
+
+#### 购买事件消息格式
+
+```json
+{
+  "user_id": 1,
+  "product_id": 2,
+  "quantity": 1
 }
 ```
 

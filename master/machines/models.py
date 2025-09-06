@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils import timezone
 from products.models import Product
+from users.models import User
 
 
 class Machine(models.Model):
@@ -114,3 +115,57 @@ class Inventory(models.Model):
 
     def __str__(self):
         return f"{self.machine.machine_id} - {self.product.name} ({self.quantity})"
+
+
+class Purchase(models.Model):
+    """购买记录模型"""
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='purchases',
+        verbose_name="用户"
+    )
+    product = models.ForeignKey(
+        Product, 
+        on_delete=models.CASCADE, 
+        related_name='purchases',
+        verbose_name="商品"
+    )
+    machine = models.ForeignKey(
+        Machine, 
+        on_delete=models.CASCADE, 
+        related_name='purchases',
+        verbose_name="售货机"
+    )
+    quantity = models.PositiveIntegerField(
+        default=1, 
+        verbose_name="购买数量"
+    )
+    price = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        verbose_name="购买单价"
+    )
+    total_amount = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        verbose_name="总金额"
+    )
+    timestamp = models.DateTimeField(
+        auto_now_add=True, 
+        verbose_name="购买时间"
+    )
+
+    class Meta:
+        verbose_name = "购买记录"
+        verbose_name_plural = "购买记录管理"
+        ordering = ['-timestamp']
+
+    def __str__(self):
+        return f"{self.user.username} - {self.product.name} - {self.quantity} - ¥{self.total_amount}"
+    
+    def save(self, *args, **kwargs):
+        """计算总金额"""
+        if not self.total_amount:
+            self.total_amount = self.price * self.quantity
+        super().save(*args, **kwargs)

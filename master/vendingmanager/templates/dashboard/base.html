@@ -138,7 +138,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link {% if active_menu == 'purchases' %}active{% endif %}" id="nav-purchases" href="{% url 'purchase_list' %}">
                                 <i class="bi bi-clipboard-data"></i>
                                 销售记录
                             </a>

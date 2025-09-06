@@ -3,8 +3,9 @@ import logging
 from django.conf import settings
 from django.utils import timezone
 import paho.mqtt.client as mqtt
-from .models import Machine, Inventory
+from .models import Machine, Inventory, Purchase
 from products.models import Product
+from users.models import User
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,7 @@ MQTT_CLIENT_ID = getattr(settings, 'MQTT_CLIENT_ID', 'vending_master')
 INVENTORY_UPDATE_TOPIC = "vending/machine/+/inventory/update"  # + 是通配符，表示任意机器ID
 INVENTORY_REQUEST_TOPIC = "vending/machine/+/inventory/request"
 MACHINE_STATUS_TOPIC = "vending/machine/+/status"
+PURCHASE_EVENT_TOPIC = "vending/machine/+/purchase"
 
 # MQTT客户端实例
 client = None
@@ -31,6 +33,7 @@ def on_connect(client, userdata, flags, rc):
         client.subscribe(INVENTORY_UPDATE_TOPIC)
         client.subscribe(INVENTORY_REQUEST_TOPIC)
         client.subscribe(MACHINE_STATUS_TOPIC)
+        client.subscribe(PURCHASE_EVENT_TOPIC)  # 订阅购买事件主题
     else:
         logger.error(f"MQTT连接失败，返回码：{rc}")
 
@@ -57,6 +60,10 @@ def on_message(client, userdata, msg):
             # 处理机器状态更新
             elif topic.endswith('/status'):
                 handle_machine_status(machine_id, payload)
+                
+            # 处理购买事件
+            elif topic.endswith('/purchase'):
+                handle_purchase_event(machine_id, payload)
     except Exception as e:
         logger.error(f"处理MQTT消息时出错: {str(e)}")
 
@@ -150,6 +157,65 @@ def handle_machine_status(machine_id, payload):
         logger.error(f"无效的JSON数据: {payload}")
     except Exception as e:
         logger.error(f"处理机器状态更新时出错: {str(e)}")
+
+def handle_purchase_event(machine_id, payload):
+    """处理购买事件"""
+    try:
+        data = json.loads(payload)
+        machine = Machine.objects.filter(machine_id=machine_id, is_deleted=False).first()
+        
+        if not machine:
+            logger.warning(f"找不到售货机: {machine_id}")
+            return
+        
+        # 预期数据格式: {"user_id": 1, "product_id": 1, "quantity": 1}
+        user_id = data.get('user_id')
+        product_id = data.get('product_id')
+        quantity = data.get('quantity', 1)
+        
+        if not all([user_id, product_id, quantity]):
+            logger.warning(f"无效的购买数据: {payload}")
+            return
+            
+        # 查找用户和商品
+        user = User.objects.filter(id=user_id, is_deleted=False).first()
+        product = Product.objects.filter(id=product_id).first()
+        
+        if not user or not product:
+            logger.warning(f"找不到用户ID: {user_id} 或商品ID: {product_id}")
+            return
+            
+        # 获取当前商品价格
+        price = product.price
+        
+        # 创建购买记录
+        purchase = Purchase.objects.create(
+            user=user,
+            product=product,
+            machine=machine,
+            quantity=quantity,
+            price=price,
+            total_amount=price * quantity
+        )
+        
+        logger.info(f"创建购买记录: {purchase}")
+        
+        # 更新库存（减少相应数量）
+        try:
+            inventory = Inventory.objects.get(machine=machine, product=product)
+            if inventory.quantity >= quantity:
+                inventory.quantity -= quantity
+                inventory.save()
+                logger.info(f"库存已更新: {machine_id} - {product.name} 减少 {quantity}")
+            else:
+                logger.warning(f"库存不足: {machine_id} - {product.name}")
+        except Inventory.DoesNotExist:
+            logger.warning(f"库存记录不存在: {machine_id} - {product.name}")
+            
+    except json.JSONDecodeError:
+        logger.error(f"无效的JSON数据: {payload}")
+    except Exception as e:
+        logger.error(f"处理购买事件时出错: {str(e)}")
 
 def publish_inventory_update(machine_id, inventory_data):
     """发布库存更新到指定售货机"""

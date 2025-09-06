@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Machine, Inventory
+from .models import Machine, Inventory, Purchase
 
 
 @admin.register(Machine)
@@ -36,3 +36,22 @@ class InventoryAdmin(admin.ModelAdmin):
     search_fields = ['machine__machine_id', 'product__name']
     readonly_fields = ['created_at', 'updated_at']
     list_per_page = 20
+
+
+@admin.register(Purchase)
+class PurchaseAdmin(admin.ModelAdmin):
+    list_display = ['id', 'user', 'product', 'machine', 'quantity', 'price', 'total_amount', 'timestamp']
+    list_filter = ['machine', 'product', 'timestamp']
+    search_fields = ['user__username', 'product__name', 'machine__machine_id']
+    readonly_fields = ['timestamp']
+    list_per_page = 20
+    
+    fieldsets = (
+        (None, {
+            'fields': ('user', 'product', 'machine', 'quantity', 'price', 'total_amount')
+        }),
+        ('时间信息', {
+            'fields': ('timestamp',),
+            'classes': ('collapse',)
+        }),
+    )

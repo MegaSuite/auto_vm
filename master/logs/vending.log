@@ -40,3 +40,30 @@ INFO 2025-09-06 06:54:48,452 basehttp "GET /machines/ HTTP/1.1" 200 12537
 INFO 2025-09-06 06:54:51,387 basehttp "GET /machines/ HTTP/1.1" 200 12537
 INFO 2025-09-06 06:54:52,360 basehttp "GET /products/ HTTP/1.1" 200 10921
 INFO 2025-09-06 06:54:53,815 basehttp "GET /users/ HTTP/1.1" 200 12094
+INFO 2025-09-06 07:52:27,114 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 07:52:27,116 mqtt MQTT连接成功
+INFO 2025-09-06 07:52:27,787 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 07:52:27,788 mqtt MQTT连接成功
+INFO 2025-09-06 07:53:30,897 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 07:53:30,897 mqtt MQTT连接成功
+INFO 2025-09-06 08:02:30,505 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 08:02:30,506 mqtt MQTT连接成功
+INFO 2025-09-06 08:02:39,641 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 08:02:39,641 mqtt MQTT连接成功
+INFO 2025-09-06 08:02:59,453 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-06 08:02:59,454 mqtt MQTT连接成功
+INFO 2025-09-06 08:02:59,927 autoreload Watching for file changes with StatReloader
+INFO 2025-09-06 08:03:04,238 basehttp "GET /users/ HTTP/1.1" 200 12133
+INFO 2025-09-06 08:03:06,337 basehttp "GET /machines/purchases/ HTTP/1.1" 200 7940
+INFO 2025-09-06 08:04:32,150 mqtt 创建购买记录: user1 - 百事可乐 - 1 - ¥3.00
+INFO 2025-09-06 08:04:32,161 mqtt 库存已更新: WH-MSD-001 - 百事可乐 减少 1
+INFO 2025-09-06 08:04:40,059 basehttp "GET /machines/purchases/ HTTP/1.1" 200 8387
+INFO 2025-09-06 08:05:07,371 mqtt 创建购买记录: user3 - 蒙牛酸酸乳 - 1 - ¥4.00
+INFO 2025-09-06 08:05:07,376 mqtt 库存已更新: WH-MSD-001 - 蒙牛酸酸乳 减少 1
+INFO 2025-09-06 08:05:10,269 basehttp "GET /machines/purchases/ HTTP/1.1" 200 9009
+INFO 2025-09-06 08:05:12,899 basehttp "GET /machines/purchases/2/ HTTP/1.1" 200 9894
+INFO 2025-09-06 08:05:18,206 basehttp "GET /machines/purchases/ HTTP/1.1" 200 9009
+INFO 2025-09-06 08:06:52,918 autoreload /root/auto_vm/master/machines/mqtt.py changed, reloading.
+INFO 2025-09-06 08:06:53,512 autoreload Watching for file changes with StatReloader
+INFO 2025-09-06 08:07:11,200 autoreload /root/auto_vm/master/machines/views.py changed, reloading.
+INFO 2025-09-06 08:07:11,725 autoreload Watching for file changes with StatReloader

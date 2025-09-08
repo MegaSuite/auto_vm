@@ -1,0 +1,47 @@
+# 智能售货机系统 - Slave节点
+
+## 简介
+这是智能售货机系统的Slave节点应用程序，负责售货机终端的用户登录、注册和删除等功能。
+
+## 运行要求
+- Python 3.8或更高版本
+- 运行时会自动安装所需依赖
+
+## 如何运行
+
+### Windows系统
+双击`run.bat`文件或在命令提示符中运行:
+```
+run.bat
+```
+
+### Linux/Mac系统
+在终端中运行:
+```
+./run.sh
+```
+
+## 配置
+应用程序运行时会读取同目录下的`config.ini`文件，您可以根据需要修改以下配置:
+
+```ini
+[Machine]
+machine_id = VM001  # 售货机ID
+address = Default Location  # 售货机位置
+
+[MQTT]
+broker = localhost  # MQTT服务器地址
+port = 9000  # MQTT服务器端口
+username = admin  # MQTT用户名
+password = admin  # MQTT密码
+client_id = vending_slave  # MQTT客户端ID
+
+[Master]
+api_url = http://localhost:8000/api  # Master节点API地址
+```
+
+## 功能说明
+- 用户登录：使用手机号登录
+- 用户注册：注册新用户
+- 用户删除：删除现有用户
+- 售货机状态监控

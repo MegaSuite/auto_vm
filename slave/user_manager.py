@@ -98,6 +98,14 @@ class UserManager:
         """Get current logged in user"""
         return self.current_user
     
+    def logout_user(self):
+        """Logout current user"""
+        if self.current_user:
+            logger.info(f"User logged out: {self.current_user['username']} (ID: {self.current_user['id']})")
+            self.current_user = None
+            return {"success": True, "message": "User logged out successfully"}
+        return {"success": False, "message": "No user is currently logged in"}
+    
     def _validate_username(self, username):
         """Validate username format"""
         return isinstance(username, str) and 3 <= len(username) <= 100

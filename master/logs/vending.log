@@ -198,3 +198,7 @@ INFO 2025-09-08 13:25:09,251 basehttp "GET /users/restore/4/ HTTP/1.1" 302 0
 INFO 2025-09-08 13:25:09,702 basehttp "GET /users/ HTTP/1.1" 200 13507
 INFO 2025-09-08 13:25:13,628 basehttp "GET /api/user/search/?phone=19157065946 HTTP/1.1" 200 113
 INFO 2025-09-08 13:25:42,562 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新
+INFO 2025-09-08 13:33:39,276 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:33:39,318 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:33:47,850 basehttp "GET /api/user/search/?phone=19157065943 HTTP/1.1" 200 113
+INFO 2025-09-08 13:34:05,352 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新

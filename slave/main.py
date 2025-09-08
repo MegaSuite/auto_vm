@@ -144,6 +144,12 @@ class VendingMachineApp:
         
         self.current_user_label = ttk.Label(info_frame, text="Not logged in")
         self.current_user_label.pack(pady=10)
+        
+        # Create logout button frame (initially hidden)
+        self.logout_frame = ttk.Frame(info_frame)
+        self.logout_btn = ttk.Button(self.logout_frame, text="Logout", command=self.logout_user)
+        self.logout_btn.pack(pady=5)
+        # The logout frame will be shown after successful login
     
     def login_user(self):
         """Handle user login"""
@@ -156,6 +162,21 @@ class VendingMachineApp:
         if result['success']:
             self.current_user_label.config(text=f"Logged in: {result['username']} ({phone})")
             messagebox.showinfo("Success", f"Welcome, {result['username']}!")
+            # Show logout button after successful login
+            self.logout_frame.pack(pady=5)
+        else:
+            messagebox.showerror("Error", result['message'])
+    
+    def logout_user(self):
+        """Handle user logout"""
+        result = self.user_manager.logout_user()
+        if result['success']:
+            self.current_user_label.config(text="Not logged in")
+            messagebox.showinfo("Success", "Logged out successfully!")
+            # Hide logout button
+            self.logout_frame.pack_forget()
+            # Clear phone entry field
+            self.phone_entry.delete(0, tk.END)
         else:
             messagebox.showerror("Error", result['message'])
     
@@ -185,10 +206,20 @@ class VendingMachineApp:
             return
             
         if messagebox.askyesno("Confirm", "Are you sure you want to delete this user?"):
+            # Check if the deleted user is the current user
+            current_user = self.user_manager.get_current_user()
+            current_user_phone = current_user.get('phone') if current_user else None
+            
             result = self.user_manager.delete_user(phone)
             if result['success']:
                 self.del_phone_entry.delete(0, tk.END)
                 messagebox.showinfo("Success", "User deleted successfully!")
+                
+                # If the deleted user is the current user, update UI
+                if phone == current_user_phone:
+                    self.current_user_label.config(text="Not logged in")
+                    # Hide logout button
+                    self.logout_frame.pack_forget()
             else:
                 messagebox.showerror("Error", result['message'])
     

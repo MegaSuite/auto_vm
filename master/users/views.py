@@ -124,3 +124,27 @@ def user_restore_view(request, pk):
     user.save()
     messages.success(request, f'用户 {user.username} 已恢复')
     return redirect('user_list')
+
+
+class UserSearchView(APIView):
+    """
+    API endpoint for searching users by phone number
+    """
+    def get(self, request):
+        phone = request.query_params.get('phone', None)
+        
+        if not phone:
+            return Response(
+                {"error": "Phone parameter is required"}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+            
+        try:
+            user = User.objects.get(phone=phone, is_deleted=False)
+            serializer = UserSerializer(user)
+            return Response(serializer.data)
+        except User.DoesNotExist:
+            return Response(
+                {"error": "User not found"}, 
+                status=status.HTTP_404_NOT_FOUND
+            )

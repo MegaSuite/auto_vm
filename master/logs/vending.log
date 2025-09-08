@@ -67,3 +67,134 @@ INFO 2025-09-06 08:06:52,918 autoreload /root/auto_vm/master/machines/mqtt.py ch
 INFO 2025-09-06 08:06:53,512 autoreload Watching for file changes with StatReloader
 INFO 2025-09-06 08:07:11,200 autoreload /root/auto_vm/master/machines/views.py changed, reloading.
 INFO 2025-09-06 08:07:11,725 autoreload Watching for file changes with StatReloader
+INFO 2025-09-08 11:39:12,140 mqtt MQTT连接成功
+INFO 2025-09-08 11:39:12,140 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-08 11:39:12,618 autoreload Watching for file changes with StatReloader
+INFO 2025-09-08 12:23:19,182 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-08 12:23:19,183 mqtt MQTT连接成功
+INFO 2025-09-08 12:23:19,654 autoreload Watching for file changes with StatReloader
+INFO 2025-09-08 12:23:24,497 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-08 12:23:24,497 mqtt MQTT连接成功
+INFO 2025-09-08 12:23:24,896 autoreload Watching for file changes with StatReloader
+WARNING 2025-09-08 12:24:54,783 mqtt 找不到售货机: VM001
+WARNING 2025-09-08 12:24:54,838 mqtt 找不到售货机: VM001
+WARNING 2025-09-08 12:30:57,098 mqtt 找不到售货机: VM001
+WARNING 2025-09-08 12:30:57,101 mqtt 找不到售货机: VM001
+WARNING 2025-09-08 12:31:10,450 mqtt 找不到售货机: VM001
+INFO 2025-09-08 12:37:27,433 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:37:27,439 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:38:37,863 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:41:02,404 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-08 12:41:02,405 mqtt MQTT连接成功
+INFO 2025-09-08 12:41:02,933 autoreload Watching for file changes with StatReloader
+INFO 2025-09-08 12:42:29,655 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-08 12:42:29,656 mqtt MQTT连接成功
+INFO 2025-09-08 12:42:30,115 autoreload Watching for file changes with StatReloader
+INFO 2025-09-08 12:42:33,423 basehttp "GET / HTTP/1.1" 200 9630
+INFO 2025-09-08 12:42:34,360 basehttp "GET /api/user/count/ HTTP/1.1" 200 11
+WARNING 2025-09-08 12:42:34,888 log Not Found: /favicon.ico
+WARNING 2025-09-08 12:42:34,889 basehttp "GET /favicon.ico HTTP/1.1" 404 2812
+INFO 2025-09-08 12:42:37,413 basehttp "GET / HTTP/1.1" 200 9630
+INFO 2025-09-08 12:42:38,271 basehttp "GET /api/user/count/ HTTP/1.1" 200 11
+WARNING 2025-09-08 12:42:39,139 log Not Found: /favicon.ico
+WARNING 2025-09-08 12:42:39,140 basehttp "GET /favicon.ico HTTP/1.1" 404 2812
+INFO 2025-09-08 12:42:53,138 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:42:53,143 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+WARNING 2025-09-08 12:42:58,557 log Not Found: /api/users/search/
+WARNING 2025-09-08 12:42:58,558 basehttp "GET /api/users/search/?phone=19157065943 HTTP/1.1" 404 2848
+INFO 2025-09-08 12:43:21,528 basehttp "GET /users/ HTTP/1.1" 200 12133
+INFO 2025-09-08 12:43:24,189 basehttp "GET /users/restore/2/ HTTP/1.1" 302 0
+INFO 2025-09-08 12:43:25,546 basehttp "GET /users/ HTTP/1.1" 200 12268
+WARNING 2025-09-08 12:43:33,802 log Not Found: /api/users/search/
+WARNING 2025-09-08 12:43:33,802 basehttp "GET /api/users/search/?phone=19157065944 HTTP/1.1" 404 2848
+WARNING 2025-09-08 12:44:33,553 log Not Found: /api/users/search/
+WARNING 2025-09-08 12:44:33,554 basehttp "GET /api/users/search/?phone=19157065946 HTTP/1.1" 404 2848
+WARNING 2025-09-08 12:44:34,405 log Not Found: /api/users/register/
+WARNING 2025-09-08 12:44:34,406 basehttp "POST /api/users/register/ HTTP/1.1" 404 2837
+INFO 2025-09-08 12:47:02,394 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:47:02,440 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:47:09,285 basehttp "GET /machines/ HTTP/1.1" 200 12578
+WARNING 2025-09-08 12:47:30,989 log Not Found: /api/users/search/
+WARNING 2025-09-08 12:47:30,990 basehttp "GET /api/users/search/?phone=19157065943 HTTP/1.1" 404 2848
+INFO 2025-09-08 12:48:04,353 mqtt 更新售货机状态: WH-MSD-001 - error, 心跳时间已更新
+WARNING 2025-09-08 12:48:06,554 log Not Found: /api/
+WARNING 2025-09-08 12:48:06,555 basehttp "GET /api/ HTTP/1.1" 404 2791
+INFO 2025-09-08 12:48:15,498 mqtt 更新售货机状态: WH-MSD-001 - error, 心跳时间已更新
+INFO 2025-09-08 12:48:21,833 mqtt 更新售货机状态: WH-MSD-001 - error, 心跳时间已更新
+INFO 2025-09-08 12:48:24,807 basehttp "GET /machines/ HTTP/1.1" 200 12577
+INFO 2025-09-08 12:48:33,664 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:48:45,036 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新
+INFO 2025-09-08 12:49:47,817 basehttp "GET /machines/ HTTP/1.1" 200 12580
+INFO 2025-09-08 12:50:11,696 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:50:11,702 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:50:19,014 basehttp "GET /machines/ HTTP/1.1" 200 12578
+INFO 2025-09-08 12:50:32,158 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新
+INFO 2025-09-08 12:52:50,270 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:52:50,275 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:53:38,639 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新
+INFO 2025-09-08 12:56:34,018 basehttp "GET /machines/purchases/ HTTP/1.1" 200 9009
+INFO 2025-09-08 12:56:37,263 basehttp "GET /users/ HTTP/1.1" 200 12123
+INFO 2025-09-08 12:56:39,549 basehttp "GET /users/delete-web/3/ HTTP/1.1" 200 7055
+INFO 2025-09-08 12:56:41,584 basehttp "POST /users/delete-web/3/ HTTP/1.1" 302 0
+INFO 2025-09-08 12:56:42,035 basehttp "GET /users/ HTTP/1.1" 200 12278
+INFO 2025-09-08 12:56:45,196 basehttp "GET /machines/purchases/ HTTP/1.1" 200 9009
+INFO 2025-09-08 12:56:49,323 basehttp "GET /users/ HTTP/1.1" 200 12133
+INFO 2025-09-08 12:56:52,391 basehttp "GET /users/restore/3/ HTTP/1.1" 302 0
+INFO 2025-09-08 12:56:52,844 basehttp "GET /users/ HTTP/1.1" 200 12268
+INFO 2025-09-08 12:58:18,881 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:58:18,887 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 12:58:23,535 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新
+INFO 2025-09-08 12:58:30,200 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:05:40,605 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:05:40,610 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+WARNING 2025-09-08 13:05:53,100 log Not Found: /api/api/user/
+WARNING 2025-09-08 13:05:53,101 basehttp "GET /api/api/user/ HTTP/1.1" 404 2818
+INFO 2025-09-08 13:06:30,116 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新
+INFO 2025-09-08 13:07:19,559 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:07:19,564 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:07:29,818 basehttp "GET /api/user/ HTTP/1.1" 200 12123
+INFO 2025-09-08 13:08:29,487 basehttp "GET /api/user/ HTTP/1.1" 200 12123
+INFO 2025-09-08 13:09:07,541 basehttp "GET /api/user/ HTTP/1.1" 200 12123
+WARNING 2025-09-08 13:10:19,491 log Not Found: /api/users/
+WARNING 2025-09-08 13:10:19,492 basehttp "GET /api/users/ HTTP/1.1" 404 2809
+INFO 2025-09-08 13:10:39,402 basehttp "GET /users/ HTTP/1.1" 200 12123
+WARNING 2025-09-08 13:10:48,096 log Not Found: /api/users/
+WARNING 2025-09-08 13:10:48,097 basehttp "GET /api/users/ HTTP/1.1" 404 2809
+INFO 2025-09-08 13:11:19,608 basehttp "GET /api/user/ HTTP/1.1" 200 12123
+INFO 2025-09-08 13:11:42,247 basehttp "GET /api/user/ HTTP/1.1" 200 12123
+INFO 2025-09-08 13:20:48,314 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-08 13:20:48,316 mqtt MQTT连接成功
+INFO 2025-09-08 13:20:48,870 autoreload Watching for file changes with StatReloader
+INFO 2025-09-08 13:20:57,987 basehttp "GET /api/user/search HTTP/1.1" 301 0
+WARNING 2025-09-08 13:20:58,638 log Bad Request: /api/user/search/
+WARNING 2025-09-08 13:20:58,638 basehttp "GET /api/user/search/ HTTP/1.1" 400 39
+WARNING 2025-09-08 13:21:14,665 log Bad Request: /api/user/search/
+WARNING 2025-09-08 13:21:14,666 basehttp "GET /api/user/search/?=19157065943 HTTP/1.1" 400 39
+WARNING 2025-09-08 13:21:31,692 log Bad Request: /api/user/search/
+WARNING 2025-09-08 13:21:31,692 basehttp "GET /api/user/search/ HTTP/1.1" 400 39
+WARNING 2025-09-08 13:21:37,867 log Bad Request: /api/user/search/
+WARNING 2025-09-08 13:21:37,868 basehttp "GET /api/user/search/ HTTP/1.1" 400 39
+WARNING 2025-09-08 13:21:42,081 log Bad Request: /api/user/search/
+WARNING 2025-09-08 13:21:42,082 basehttp "GET /api/user/search/ HTTP/1.1" 400 39
+WARNING 2025-09-08 13:21:59,616 log Bad Request: /api/user/search/
+WARNING 2025-09-08 13:21:59,618 basehttp "GET /api/user/search/ HTTP/1.1" 400 39
+WARNING 2025-09-08 13:22:06,949 log Method Not Allowed: /api/user/search/
+WARNING 2025-09-08 13:22:06,950 basehttp "POST /api/user/search/ HTTP/1.1" 405 41
+INFO 2025-09-08 13:22:55,785 basehttp "GET /api/user/search/?phone=19157065943 HTTP/1.1" 200 113
+INFO 2025-09-08 13:23:12,421 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新
+INFO 2025-09-08 13:23:38,064 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:23:38,074 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-08 13:23:44,973 basehttp "GET /api/user/search/?phone=19157065943 HTTP/1.1" 200 113
+INFO 2025-09-08 13:24:20,063 basehttp "POST /api/user/register/ HTTP/1.1" 201 113
+INFO 2025-09-08 13:24:29,579 basehttp "GET /api/user/search/?phone=19157065946 HTTP/1.1" 200 113
+INFO 2025-09-08 13:24:34,947 basehttp "GET /api/user/ HTTP/1.1" 200 13362
+INFO 2025-09-08 13:24:50,863 basehttp "GET /api/user/search/?phone=19157065946 HTTP/1.1" 200 113
+INFO 2025-09-08 13:24:51,682 basehttp "PUT /api/user/delete/4/ HTTP/1.1" 204 0
+INFO 2025-09-08 13:24:57,247 basehttp "GET /api/user/ HTTP/1.1" 200 13372
+INFO 2025-09-08 13:24:59,920 basehttp "GET /users/edit/4/ HTTP/1.1" 200 7514
+INFO 2025-09-08 13:25:05,147 basehttp "POST /users/edit/4/ HTTP/1.1" 302 0
+INFO 2025-09-08 13:25:05,608 basehttp "GET /users/ HTTP/1.1" 200 13516
+INFO 2025-09-08 13:25:09,251 basehttp "GET /users/restore/4/ HTTP/1.1" 302 0
+INFO 2025-09-08 13:25:09,702 basehttp "GET /users/ HTTP/1.1" 200 13507
+INFO 2025-09-08 13:25:13,628 basehttp "GET /api/user/search/?phone=19157065946 HTTP/1.1" 200 113
+INFO 2025-09-08 13:25:42,562 mqtt 更新售货机状态: WH-MSD-001 - inactive, 心跳时间已更新

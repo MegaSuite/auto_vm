@@ -144,18 +144,6 @@ class VendingMachineApp:
         register_btn = ttk.Button(reg_frame, text="Register", command=self.register_user)
         register_btn.grid(row=1, column=2, padx=10, pady=5)
         
-        # User deletion frame
-        del_frame = ttk.LabelFrame(main_frame, text="Delete User", padding="10")
-        del_frame.pack(fill=tk.X, padx=10, pady=10)
-        
-        # Phone number entry for deletion
-        ttk.Label(del_frame, text="Phone Number:").grid(row=0, column=0, sticky=tk.W, pady=5)
-        self.del_phone_entry = ttk.Entry(del_frame, width=30)
-        self.del_phone_entry.grid(row=0, column=1, sticky=tk.W, pady=5)
-        
-        # Delete button
-        delete_btn = ttk.Button(del_frame, text="Delete", command=self.delete_user)
-        delete_btn.grid(row=0, column=2, padx=10, pady=5)
         
         # User info display
         info_frame = ttk.LabelFrame(main_frame, text="Current User", padding="10")
@@ -167,13 +155,15 @@ class VendingMachineApp:
         # Create logout button frame (initially hidden)
         self.logout_frame = ttk.Frame(info_frame)
         self.logout_btn = ttk.Button(self.logout_frame, text="Logout", command=self.logout_user)
-        self.logout_btn.pack(pady=5)
+        self.logout_btn.pack(side=tk.LEFT, padx=5, pady=5)
+        
+        # Add delete button next to logout button (also initially hidden)
+        self.delete_btn = ttk.Button(self.logout_frame, text="Delete Account", 
+                                   command=self.delete_user, style="Accent.TButton")
+        self.delete_btn.pack(side=tk.LEFT, padx=5, pady=5)
+        
         # The logout frame will be shown after successful login
         
-        # Create purchase history button
-        self.purchase_history_btn = ttk.Button(self.logout_frame, text="View Purchase History", 
-                                              command=self.request_purchase_history)
-        self.purchase_history_btn.pack(pady=5)
         
         # Create purchase history frame (initially hidden)
         self.purchase_history_frame = ttk.LabelFrame(main_frame, text="Purchase History", padding="10")
@@ -248,8 +238,8 @@ class VendingMachineApp:
             # Show logout button after successful login
             self.logout_frame.pack(pady=5)
             
-            # Hide purchase history frame if it was visible
-            self.purchase_history_frame.pack_forget()
+            # Automatically request purchase history on login
+            self.request_purchase_history()
         else:
             messagebox.showerror("Error", result['message'])
     
@@ -259,11 +249,11 @@ class VendingMachineApp:
         if result['success']:
             self.current_user_label.config(text="Not logged in")
             messagebox.showinfo("Success", "Logged out successfully!")
-            # Hide logout button
+            # Hide logout frame with the delete button
             self.logout_frame.pack_forget()
             # Clear phone entry field
             self.phone_entry.delete(0, tk.END)
-            # Hide purchase history frame if it was visible
+            # Hide purchase history display if it was visible
             self.purchase_history_frame.pack_forget()
         else:
             messagebox.showerror("Error", result['message'])
@@ -286,28 +276,28 @@ class VendingMachineApp:
             messagebox.showerror("Error", result['message'])
     
     def delete_user(self):
-        """Handle user deletion"""
-        phone = self.del_phone_entry.get().strip()
+        """Handle user deletion for the current logged-in user"""
+        # Get current user
+        current_user = self.user_manager.get_current_user()
         
-        if not phone:
-            messagebox.showerror("Error", "Please enter a phone number")
+        if not current_user:
+            messagebox.showerror("Error", "No user is currently logged in")
             return
             
-        if messagebox.askyesno("Confirm", "Are you sure you want to delete this user?"):
-            # Check if the deleted user is the current user
-            current_user = self.user_manager.get_current_user()
-            current_user_phone = current_user.get('phone') if current_user else None
-            
+        phone = current_user.get('phone')
+        username = current_user.get('username')
+        
+        if messagebox.askyesno("Confirm", f"Are you sure you want to delete your account ({username})?"):
             result = self.user_manager.delete_user(phone)
             if result['success']:
-                self.del_phone_entry.delete(0, tk.END)
-                messagebox.showinfo("Success", "User deleted successfully!")
+                messagebox.showinfo("Success", "Your account has been deleted successfully!")
                 
-                # If the deleted user is the current user, update UI
-                if phone == current_user_phone:
-                    self.current_user_label.config(text="Not logged in")
-                    # Hide logout button
-                    self.logout_frame.pack_forget()
+                # Update UI - user is deleted, so log them out
+                self.current_user_label.config(text="Not logged in")
+                # Hide logout frame
+                self.logout_frame.pack_forget()
+                # Hide purchase history frame if it was visible
+                self.purchase_history_frame.pack_forget()
             else:
                 messagebox.showerror("Error", result['message'])
     
@@ -579,6 +569,9 @@ class VendingMachineApp:
                     
                     # Request updated inventory after purchase
                     self.mqtt_client.request_inventory()
+                    
+                    # Automatically refresh purchase history after purchase
+                    self.request_purchase_history()
                 else:
                     messagebox.showerror("Purchase Failed", "Failed to process purchase. Please try again.")
             except Exception as e:

@@ -58,11 +58,12 @@ class MQTTClient:
                 time.sleep(0.1)
                 
             if not self.connected:
-                logger.warning("MQTT connection timeout")
+                logger.warning(f"MQTT connection timeout after {timeout} seconds")
                 
+            logger.info(f"MQTT connection status: {self.connected}")
             return self.connected
         except Exception as e:
-            logger.error(f"MQTT connection error: {e}")
+            logger.error(f"MQTT connection error: {e}", exc_info=True)
             return False
     
     def disconnect(self):
@@ -82,17 +83,31 @@ class MQTTClient:
     def on_connect(self, client, userdata, flags, rc):
         """Called when connected to the MQTT broker"""
         if rc == 0:
-            logger.info("Connected to MQTT broker")
+            logger.info(f"Connected to MQTT broker {self.broker}:{self.port}")
             self.connected = True
             
             # Subscribe to topics
+            logger.info(f"Subscribing to: vending/machine/{self.machine_id}/#")
             self.client.subscribe(f"vending/machine/{self.machine_id}/#")
             self.client.subscribe(f"vending/broadcast/#")
+            
+            # Subscribe specifically to inventory response topic
+            inventory_response_topic = f"vending/machine/{self.machine_id}/inventory/response"
+            logger.info(f"Subscribing specifically to: {inventory_response_topic}")
+            self.client.subscribe(inventory_response_topic)
             
             # Publish initial status
             self.publish_status("active")
         else:
-            logger.error(f"Failed to connect to MQTT broker, return code: {rc}")
+            rc_messages = {
+                1: "Connection refused - incorrect protocol version",
+                2: "Connection refused - invalid client identifier",
+                3: "Connection refused - server unavailable",
+                4: "Connection refused - bad username or password",
+                5: "Connection refused - not authorised"
+            }
+            error_msg = rc_messages.get(rc, f"Unknown error code: {rc}")
+            logger.error(f"Failed to connect to MQTT broker: {error_msg}")
             self.connected = False
     
     def on_disconnect(self, client, userdata, rc):
@@ -113,16 +128,24 @@ class MQTTClient:
         try:
             topic = msg.topic
             payload = msg.payload.decode('utf-8')
-            logger.info(f"Received message: {topic} - {payload}")
+            logger.info(f"Received MQTT message on topic: {topic}")
+            logger.debug(f"Message payload: {payload}")
             
-            # Handle different message types
-            if topic == self.inventory_request_topic:
+            # Log specific topics more verbosely
+            if topic == f"vending/machine/{self.machine_id}/inventory/response":
+                logger.info("Received inventory response message")
+                self.handle_inventory_response(payload)
+            elif topic == self.inventory_request_topic:
+                logger.info("Received inventory request message")
                 self.handle_inventory_request()
             elif topic.startswith("vending/broadcast"):
+                logger.info(f"Received broadcast message on topic: {topic}")
                 self.handle_broadcast(topic, payload)
+            else:
+                logger.info(f"Received unhandled message on topic: {topic}")
             
         except Exception as e:
-            logger.error(f"Error handling message: {e}")
+            logger.error(f"Error handling message: {e}", exc_info=True)
     
     def publish_status(self, status):
         """Publish machine status"""
@@ -150,7 +173,9 @@ class MQTTClient:
     
     def handle_inventory_request(self):
         """Handle inventory request"""
-        # This will be implemented in future iterations
+        logger.info("Processing inventory request")
+        # This could be implemented to respond with local inventory cache
+        # For now, we just acknowledge it
         logger.info("Inventory request received - Not implemented yet")
     
     def handle_broadcast(self, topic, payload):
@@ -172,3 +197,50 @@ class MQTTClient:
             logger.error("Invalid JSON in broadcast message")
         except Exception as e:
             logger.error(f"Error handling broadcast: {e}")
+            
+    def request_inventory(self):
+        """Request inventory data from the master"""
+        if not self.connected:
+            logger.warning("Cannot request inventory: Not connected to MQTT broker")
+            return False
+            
+        try:
+            logger.info(f"Requesting inventory for machine: {self.machine_id}")
+            payload = json.dumps({
+                "request": "inventory",
+                "machine_id": self.machine_id,
+                "timestamp": int(time.time())
+            })
+            
+            result = self.client.publish(self.inventory_request_topic, payload, qos=1)
+            if result.rc == mqtt.MQTT_ERR_SUCCESS:
+                logger.info(f"Requested inventory for machine: {self.machine_id}")
+                return True
+            else:
+                logger.error(f"Failed to request inventory: {result.rc}")
+                return False
+        except Exception as e:
+            logger.error(f"Error requesting inventory: {e}")
+            return False
+    
+    def handle_inventory_response(self, payload):
+        """Handle inventory response from master"""
+        try:
+            # Parse inventory data
+            inventory_data = json.loads(payload)
+            logger.info(f"Received inventory data: {len(inventory_data)} products")
+            
+            # Notify subscribers (observers) about the inventory update
+            if hasattr(self, 'inventory_callback') and callable(self.inventory_callback):
+                self.inventory_callback(inventory_data)
+            else:
+                logger.warning("No inventory callback registered to handle inventory data")
+            
+        except json.JSONDecodeError:
+            logger.error("Invalid JSON in inventory response")
+        except Exception as e:
+            logger.error(f"Error handling inventory response: {e}")
+    
+    def set_inventory_callback(self, callback):
+        """Set callback function to be called when inventory data is received"""
+        self.inventory_callback = callback

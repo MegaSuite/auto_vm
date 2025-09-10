@@ -3,6 +3,12 @@ import os
 import logging
 import tkinter as tk
 from tkinter import ttk, messagebox
+import io
+import json
+from PIL import Image, ImageTk
+import threading
+import time
+import paho.mqtt.client as mqtt
 from config_manager import ConfigManager
 from mqtt_client import MQTTClient
 from api_client import APIClient
@@ -38,6 +44,9 @@ class VendingMachineApp:
             self.api_client
         )
         
+        # Set callback for inventory updates
+        self.mqtt_client.set_inventory_callback(self.handle_inventory_update)
+        
         # Initialize user manager
         self.user_manager = UserManager(self.api_client)
         
@@ -52,14 +61,21 @@ class VendingMachineApp:
         # Create the user interface
         self.create_user_interface()
         
+        # Products data
+        self.products = []
+        
         # Connect to MQTT broker
-        self.mqtt_client.connect()
+        connection_success = self.mqtt_client.connect()
+        logger.info(f"MQTT connection result: {connection_success}")
         
         # Set window title with machine ID
         self.root.title(f"Vending Machine - {self.machine_id}")
         
         # Send initial status
         self.mqtt_client.publish_status("active")
+        
+        # Request products via MQTT after a short delay to ensure connection is stable
+        self.root.after(1500, self.load_products)
         
         # Setup on close event
         self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
@@ -150,6 +166,34 @@ class VendingMachineApp:
         self.logout_btn = ttk.Button(self.logout_frame, text="Logout", command=self.logout_user)
         self.logout_btn.pack(pady=5)
         # The logout frame will be shown after successful login
+        
+        # Create Products Frame
+        self.products_frame = ttk.LabelFrame(main_frame, text="Available Products", padding="10")
+        self.products_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        
+        # Add refresh button
+        refresh_btn = ttk.Button(self.products_frame, text="Refresh Products", 
+                                command=lambda: self.mqtt_client.request_inventory())
+        refresh_btn.pack(anchor=tk.NE, padx=5, pady=5)
+        
+        # Create a canvas with scrollbar for products
+        self.products_canvas = tk.Canvas(self.products_frame)
+        self.products_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        
+        # Add a scrollbar to the canvas
+        self.products_scrollbar = ttk.Scrollbar(self.products_frame, orient=tk.VERTICAL, command=self.products_canvas.yview)
+        self.products_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        # Configure the canvas
+        self.products_canvas.configure(yscrollcommand=self.products_scrollbar.set)
+        self.products_canvas.bind('<Configure>', lambda e: self.products_canvas.configure(scrollregion=self.products_canvas.bbox("all")))
+        
+        # Create another frame inside the canvas
+        self.products_container = ttk.Frame(self.products_canvas)
+        self.products_canvas.create_window((0, 0), window=self.products_container, anchor="nw")
+        
+        # Keep references to product images to prevent garbage collection
+        self.product_images = []
     
     def login_user(self):
         """Handle user login"""
@@ -230,8 +274,198 @@ class VendingMachineApp:
             self.mqtt_client.publish_status("inactive")
             # Disconnect MQTT
             self.mqtt_client.disconnect()
-            # Close the window
-            self.root.destroy()
+        # Close the window
+        self.root.destroy()
+
+    def load_products(self):
+        """Request product information via MQTT"""
+        # Show loading message
+        for widget in self.products_container.winfo_children():
+            widget.destroy()
+        
+        loading_label = ttk.Label(self.products_container, text="Loading products...", font=("Arial", 12))
+        loading_label.pack(pady=20)
+        
+        # Request inventory data via MQTT
+        # This will trigger the MQTT response which will call handle_inventory_update
+        success = self.mqtt_client.request_inventory()
+        
+        if not success:
+            # If request failed, show error message
+            for widget in self.products_container.winfo_children():
+                widget.destroy()
+            error_label = ttk.Label(
+                self.products_container, 
+                text="Failed to request products. Check MQTT connection.",
+                font=("Arial", 12)
+            )
+            error_label.pack(pady=20)
+    
+    def handle_inventory_update(self, inventory_data):
+        """Handle inventory update from MQTT"""
+        logger.info(f"Received inventory update with {len(inventory_data)} products")
+        
+        # Log some details about the products
+        for i, product in enumerate(inventory_data[:3]):  # Log first 3 products
+            logger.info(f"Product {i+1}: ID={product.get('product_id')}, Name={product.get('product_name')}, Qty={product.get('quantity')}")
+        
+        if len(inventory_data) > 3:
+            logger.info(f"... and {len(inventory_data) - 3} more products")
+        
+        # Store products data
+        self.products = inventory_data
+        
+        # Update UI with product data
+        self.root.after(0, self.display_products)
+    
+    def display_products(self):
+        """Display products in the UI"""
+        logger.info("Updating product display in UI")
+        
+        # Clear existing products
+        for widget in self.products_container.winfo_children():
+            widget.destroy()
+        
+        # Reset product images list
+        self.product_images = []
+        
+        if not self.products:
+            logger.warning("No products data available to display")
+            ttk.Label(self.products_container, text="No products available", font=("Arial", 12)).pack(pady=20)
+            return
+        
+        logger.info(f"Displaying {len(self.products)} products in UI")
+        
+        # Calculate number of columns (adjust as needed)
+        num_cols = 3
+        current_row = 0
+        current_col = 0
+        
+        # Create a product card for each product
+        for product in self.products:
+            product_frame = ttk.Frame(self.products_container, borderwidth=1, relief="solid", padding=5)
+            product_frame.grid(row=current_row, column=current_col, padx=10, pady=10, sticky="nsew")
+            
+            # Product Image
+            image_frame = ttk.Frame(product_frame, width=120, height=120)
+            image_frame.pack(pady=5)
+            image_frame.pack_propagate(False)  # Prevent frame from shrinking
+            
+            # Add placeholder image initially
+            placeholder_img = self.create_placeholder_image(120, 120)
+            image_label = ttk.Label(image_frame, image=placeholder_img)
+            image_label.pack(fill=tk.BOTH, expand=True)
+            self.product_images.append(placeholder_img)  # Keep reference to prevent garbage collection
+            
+            # Product Name
+            name_label = ttk.Label(product_frame, text=product["product_name"], font=("Arial", 12, "bold"))
+            name_label.pack(pady=2)
+            
+            # Product Quantity
+            quantity_label = ttk.Label(product_frame, text=f"Available: {product['quantity']}")
+            quantity_label.pack(pady=2)
+            
+            # Product Price
+            price_label = ttk.Label(product_frame, text=f"Price: ¥{product['price']:.2f}", font=("Arial", 10, "bold"))
+            price_label.pack(pady=2)
+            
+            # Purchase button
+            purchase_btn = ttk.Button(
+                product_frame, 
+                text="Purchase", 
+                command=lambda p=product: self.purchase_product(p)
+            )
+            purchase_btn.pack(pady=5)
+            
+            # Fetch and update the product image in a separate thread
+            threading.Thread(
+                target=self.load_product_image,
+                args=(product["product_id"], image_label),
+                daemon=True
+            ).start()
+            
+            # Update grid position
+            current_col += 1
+            if current_col >= num_cols:
+                current_col = 0
+                current_row += 1
+                
+        # Configure grid columns to have equal width
+        for i in range(num_cols):
+            self.products_container.columnconfigure(i, weight=1)
+
+    def create_placeholder_image(self, width, height):
+        """Create a placeholder image for products"""
+        placeholder = Image.new('RGB', (width, height), color='#f0f0f0')
+        return ImageTk.PhotoImage(placeholder)
+    
+    def load_product_image(self, product_id, image_label):
+        """Load product image asynchronously"""
+        try:
+            logger.info(f"Loading image for product ID: {product_id}")
+            result = self.api_client.get_product_image(product_id)
+            
+            if result["success"]:
+                # Open image from binary data
+                image_data = result["image_data"]
+                img = Image.open(io.BytesIO(image_data))
+                
+                # Resize image to fit in the frame (120x120)
+                img = img.resize((120, 120), Image.LANCZOS)
+                
+                # Convert to PhotoImage
+                photo_img = ImageTk.PhotoImage(img)
+                
+                # Update image in the main thread
+                self.root.after(0, lambda: self.update_product_image(image_label, photo_img))
+                logger.info(f"Successfully loaded image for product ID: {product_id}")
+            else:
+                logger.warning(f"Failed to load product image: {result.get('message', 'Unknown error')}")
+        except Exception as e:
+            logger.error(f"Failed to load product image for ID {product_id}: {e}")
+    
+    def update_product_image(self, image_label, photo_img):
+        """Update the product image in the UI (called from main thread)"""
+        self.product_images.append(photo_img)  # Keep reference
+        image_label.configure(image=photo_img)
+    
+    def purchase_product(self, product):
+        """Handle product purchase"""
+        # Check if user is logged in
+        current_user = self.user_manager.get_current_user()
+        if not current_user:
+            messagebox.showwarning("Login Required", "Please log in to purchase products")
+            return
+        
+        # Check if quantity is available
+        if product['quantity'] <= 0:
+            messagebox.showwarning("Out of Stock", "This product is currently out of stock")
+            return
+        
+        # Show confirmation dialog
+        if messagebox.askyesno("Confirm Purchase", f"Purchase {product['product_name']} for ¥{product['price']}?"):
+            try:
+                # Prepare purchase data
+                purchase_data = {
+                    "user_id": current_user["id"],
+                    "product_id": product["product_id"],
+                    "quantity": 1
+                }
+                
+                # Publish purchase event via MQTT
+                purchase_topic = f"vending/machine/{self.machine_id}/purchase"
+                result = self.mqtt_client.client.publish(purchase_topic, json.dumps(purchase_data), qos=1)
+                
+                if result.rc == mqtt.MQTT_ERR_SUCCESS:
+                    messagebox.showinfo("Purchase Successful", f"You have purchased {product['product_name']}")
+                    
+                    # Request updated inventory after purchase
+                    self.mqtt_client.request_inventory()
+                else:
+                    messagebox.showerror("Purchase Failed", "Failed to process purchase. Please try again.")
+            except Exception as e:
+                logger.error(f"Purchase error: {e}")
+                messagebox.showerror("Purchase Error", f"An error occurred: {str(e)}")
 
 def main():
     try:

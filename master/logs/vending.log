@@ -294,3 +294,74 @@ INFO 2025-09-10 12:33:45,208 basehttp "GET /api/user/search/?phone=19157065945 H
 INFO 2025-09-10 12:33:48,334 mqtt 处理用户购买历史请求: 机器ID=WH-MSD-001, 用户ID=3
 INFO 2025-09-10 12:33:48,342 mqtt 已发送用户购买历史数据到: vending/machine/WH-MSD-001/user/3/purchase/history/response, 共1条记录
 INFO 2025-09-10 12:40:57,887 basehttp "GET /users/ HTTP/1.1" 200 13362
+INFO 2025-09-10 12:54:19,172 mqtt MQTT客户端已启动，连接到 localhost:9000
+INFO 2025-09-10 12:54:19,175 mqtt MQTT连接成功
+INFO 2025-09-10 12:54:19,649 autoreload Watching for file changes with StatReloader
+INFO 2025-09-10 12:54:24,976 basehttp "GET /users/ HTTP/1.1" 200 13384
+INFO 2025-09-10 12:54:27,615 basehttp "GET /statistics/ HTTP/1.1" 200 12750
+INFO 2025-09-10 12:54:35,451 basehttp "GET /machines/ HTTP/1.1" 200 12602
+INFO 2025-09-10 12:54:40,593 basehttp "GET /machines/ HTTP/1.1" 200 12602
+INFO 2025-09-10 12:54:43,633 basehttp "GET /machines/purchases/ HTTP/1.1" 200 10272
+INFO 2025-09-10 12:54:45,157 basehttp "GET /statistics/ HTTP/1.1" 200 12750
+INFO 2025-09-10 12:55:02,287 basehttp "GET /machines/purchases/ HTTP/1.1" 200 10272
+INFO 2025-09-10 12:55:04,576 basehttp "GET /machines/ HTTP/1.1" 200 12602
+INFO 2025-09-10 12:55:05,989 basehttp "GET /products/ HTTP/1.1" 200 10982
+INFO 2025-09-10 12:55:08,363 basehttp "GET /machines/ HTTP/1.1" 200 12602
+INFO 2025-09-10 12:55:11,086 basehttp "GET /machines/create/ HTTP/1.1" 200 9765
+INFO 2025-09-10 12:55:47,119 basehttp "POST /machines/create/ HTTP/1.1" 302 0
+INFO 2025-09-10 12:55:48,598 basehttp "GET /machines/ HTTP/1.1" 200 14604
+INFO 2025-09-10 12:55:58,780 basehttp "GET /machines/4/inventory/ HTTP/1.1" 200 8691
+INFO 2025-09-10 12:56:01,202 basehttp "GET /machines/4/inventory/add/ HTTP/1.1" 200 8978
+INFO 2025-09-10 12:56:08,458 basehttp "POST /machines/4/inventory/add/ HTTP/1.1" 302 0
+INFO 2025-09-10 12:56:10,151 basehttp "GET /machines/4/inventory/ HTTP/1.1" 200 10427
+INFO 2025-09-10 12:56:12,847 basehttp "GET /machines/4/inventory/add/ HTTP/1.1" 200 8935
+INFO 2025-09-10 12:56:18,468 basehttp "POST /machines/4/inventory/add/ HTTP/1.1" 302 0
+INFO 2025-09-10 12:56:19,712 basehttp "GET /machines/4/inventory/ HTTP/1.1" 200 11775
+INFO 2025-09-10 12:56:22,903 basehttp "GET /machines/4/ HTTP/1.1" 200 10707
+INFO 2025-09-10 12:56:30,029 basehttp "GET /machines/ HTTP/1.1" 200 14446
+INFO 2025-09-10 12:56:34,865 basehttp "GET /machines/2/inventory/ HTTP/1.1" 200 10249
+INFO 2025-09-10 12:56:37,395 basehttp "GET /machines/2/inventory/add/ HTTP/1.1" 200 8935
+INFO 2025-09-10 12:56:43,054 basehttp "POST /machines/2/inventory/add/ HTTP/1.1" 302 0
+INFO 2025-09-10 12:56:44,237 basehttp "GET /machines/2/inventory/ HTTP/1.1" 200 11774
+INFO 2025-09-10 12:56:48,018 basehttp "GET /machines/2/inventory/7/edit/ HTTP/1.1" 200 9185
+INFO 2025-09-10 12:56:56,580 basehttp "POST /machines/2/inventory/7/edit/ HTTP/1.1" 302 0
+INFO 2025-09-10 12:56:59,026 basehttp "GET /machines/2/inventory/ HTTP/1.1" 200 11761
+INFO 2025-09-10 12:57:04,500 basehttp "GET /machines/ HTTP/1.1" 200 14446
+INFO 2025-09-10 12:57:11,576 basehttp "GET /machines/purchases/ HTTP/1.1" 200 10272
+INFO 2025-09-10 12:57:14,944 basehttp "GET /statistics/ HTTP/1.1" 200 13104
+INFO 2025-09-10 12:57:35,140 basehttp "GET /products/ HTTP/1.1" 200 10982
+INFO 2025-09-10 12:57:45,074 basehttp "GET /products/create/ HTTP/1.1" 200 9033
+INFO 2025-09-10 12:59:22,834 basehttp "POST /products/create/ HTTP/1.1" 302 0
+INFO 2025-09-10 12:59:23,539 basehttp "GET /products/ HTTP/1.1" 200 12316
+INFO 2025-09-10 12:59:27,078 basehttp "GET /products/ HTTP/1.1" 200 12316
+INFO 2025-09-10 12:59:28,953 basehttp "GET /machines/ HTTP/1.1" 200 14446
+INFO 2025-09-10 12:59:32,064 basehttp "GET /machines/1/inventory/ HTTP/1.1" 200 11597
+INFO 2025-09-10 12:59:35,059 basehttp "GET /machines/1/edit/ HTTP/1.1" 200 9842
+INFO 2025-09-10 12:59:39,847 basehttp "GET /machines/1/inventory/ HTTP/1.1" 200 11597
+INFO 2025-09-10 12:59:41,184 basehttp "GET /machines/1/inventory/add/ HTTP/1.1" 200 8943
+INFO 2025-09-10 12:59:48,230 basehttp "POST /machines/1/inventory/add/ HTTP/1.1" 302 0
+INFO 2025-09-10 12:59:48,937 basehttp "GET /machines/1/inventory/ HTTP/1.1" 200 13141
+INFO 2025-09-10 12:59:51,093 basehttp "GET /machines/ HTTP/1.1" 200 14446
+INFO 2025-09-10 12:59:53,383 basehttp "GET /machines/purchases/ HTTP/1.1" 200 10272
+INFO 2025-09-10 12:59:55,249 basehttp "GET /statistics/ HTTP/1.1" 200 13511
+INFO 2025-09-10 13:00:09,387 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-10 13:00:09,391 mqtt 更新售货机状态: WH-MSD-001 - active, 心跳时间已更新
+INFO 2025-09-10 13:00:10,784 mqtt 已发送库存数据到: vending/machine/WH-MSD-001/inventory/response
+INFO 2025-09-10 13:00:12,127 basehttp "GET /products/3/image/ HTTP/1.1" 200 36855
+INFO 2025-09-10 13:00:12,129 basehttp "GET /products/1/image/ HTTP/1.1" 200 75626
+INFO 2025-09-10 13:00:12,318 basehttp "GET /products/4/image/ HTTP/1.1" 200 42689
+INFO 2025-09-10 13:00:27,125 basehttp "GET /api/user/search/?phone=19157065943 HTTP/1.1" 200 113
+INFO 2025-09-10 13:00:36,522 mqtt 处理用户购买历史请求: 机器ID=WH-MSD-001, 用户ID=1
+INFO 2025-09-10 13:00:36,541 mqtt 已发送用户购买历史数据到: vending/machine/WH-MSD-001/user/1/purchase/history/response, 共3条记录
+INFO 2025-09-10 13:00:40,927 mqtt 创建购买记录: user1 - 崂山白花蛇草水 - 1 - ¥16.00
+INFO 2025-09-10 13:00:40,933 mqtt 库存已更新: WH-MSD-001 - 崂山白花蛇草水 减少 1
+INFO 2025-09-10 13:00:42,061 mqtt 已发送库存数据到: vending/machine/WH-MSD-001/inventory/response
+INFO 2025-09-10 13:00:43,176 basehttp "GET /products/3/image/ HTTP/1.1" 200 36855
+INFO 2025-09-10 13:00:43,186 basehttp "GET /products/1/image/ HTTP/1.1" 200 75626
+INFO 2025-09-10 13:00:43,423 basehttp "GET /products/4/image/ HTTP/1.1" 200 42689
+INFO 2025-09-10 13:00:46,471 mqtt 处理用户购买历史请求: 机器ID=WH-MSD-001, 用户ID=1
+INFO 2025-09-10 13:00:46,488 mqtt 已发送用户购买历史数据到: vending/machine/WH-MSD-001/user/1/purchase/history/response, 共4条记录
+INFO 2025-09-10 13:00:57,982 basehttp "GET /statistics/ HTTP/1.1" 200 13513
+INFO 2025-09-10 13:01:03,047 basehttp "GET /machines/purchases/ HTTP/1.1" 200 10902
+INFO 2025-09-10 13:01:47,853 autoreload /root/auto_vm/master/vendingmanager/urls.py changed, reloading.
+INFO 2025-09-10 13:01:48,498 autoreload Watching for file changes with StatReloader

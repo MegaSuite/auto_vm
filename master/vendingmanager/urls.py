@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
-from .views import dashboard_view
+from .views import dashboard_view, statistics_view
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from users.models import User
@@ -33,6 +33,7 @@ urlpatterns = [
     
     # Dashboard
     path('', dashboard_view, name='dashboard'),
+    path('statistics/', statistics_view, name='statistics'),
     
     # API endpoints
     path('api/user/', include('users.urls')),

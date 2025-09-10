@@ -68,6 +68,8 @@
 - `vending/machine/{machine_id}/inventory/response`: 响应库存请求
 - `vending/machine/{machine_id}/status`: 更新售货机状态
 - `vending/machine/{machine_id}/purchase`: 购买事件
+- `vending/machine/{machine_id}/user/{user_id}/purchase/history/request`: 请求用户购买历史
+- `vending/machine/{machine_id}/user/{user_id}/purchase/history/response`: 响应用户购买历史请求
 
 #### 库存更新消息格式
 
@@ -103,15 +105,47 @@
 }
 ```
 
+#### 用户购买历史响应消息格式
+
+```json
+[
+  {
+    "purchase_id": 1,
+    "product_id": 2,
+    "product_name": "可乐",
+    "machine_id": "VM001",
+    "machine_address": "北京市海淀区中关村大街1号",
+    "quantity": 1,
+    "price": 5.00,
+    "total_amount": 5.00,
+    "timestamp": "2025-09-10T14:30:00"
+  }
+]
+```
+
 ## 使用方法
 
 ### 安装依赖
 
 ```bash
+# Master 部分
 cd master
-# 创建并激活虚拟环境（可选）
+# 创建并激活虚拟环境（必须）
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate  # Linux/Mac
+# 或者在Windows上:
+# .venv\Scripts\activate
+
+# 安装依赖
+pip install -r requirements.txt
+
+# Slave 部分
+cd ../slave
+# 创建并激活虚拟环境（必须）
+python -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+# 或者在Windows上:
+# .venv\Scripts\activate
 
 # 安装依赖
 pip install -r requirements.txt
@@ -120,9 +154,19 @@ pip install -r requirements.txt
 ### 运行服务
 
 ```bash
+# 运行 Master
 cd master
-source .venv/bin/activate
+source .venv/bin/activate  # Linux/Mac
+# 或者在Windows上:
+# .venv\Scripts\activate
 python manage.py runserver 0.0.0.0:8001
+
+# 在另一个终端运行 Slave
+cd slave
+source .venv/bin/activate  # Linux/Mac
+# 或者在Windows上:
+# .venv\Scripts\activate
+python main.py
 ```
 
 ### 数据库迁移

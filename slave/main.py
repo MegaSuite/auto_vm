@@ -47,6 +47,9 @@ class VendingMachineApp:
         # Set callback for inventory updates
         self.mqtt_client.set_inventory_callback(self.handle_inventory_update)
         
+        # Set callback for purchase history
+        self.mqtt_client.set_purchase_history_callback(self.handle_purchase_history_update)
+        
         # Initialize user manager
         self.user_manager = UserManager(self.api_client)
         
@@ -167,6 +170,42 @@ class VendingMachineApp:
         self.logout_btn.pack(pady=5)
         # The logout frame will be shown after successful login
         
+        # Create purchase history button
+        self.purchase_history_btn = ttk.Button(self.logout_frame, text="View Purchase History", 
+                                              command=self.request_purchase_history)
+        self.purchase_history_btn.pack(pady=5)
+        
+        # Create purchase history frame (initially hidden)
+        self.purchase_history_frame = ttk.LabelFrame(main_frame, text="Purchase History", padding="10")
+        
+        # Add a treeview for purchase history
+        self.purchase_history_tree = ttk.Treeview(self.purchase_history_frame, 
+                                               columns=("product", "quantity", "price", "total", "date"),
+                                               show="headings")
+        
+        # Define columns
+        self.purchase_history_tree.heading("product", text="Product")
+        self.purchase_history_tree.heading("quantity", text="Quantity")
+        self.purchase_history_tree.heading("price", text="Price")
+        self.purchase_history_tree.heading("total", text="Total")
+        self.purchase_history_tree.heading("date", text="Date")
+        
+        # Set column widths
+        self.purchase_history_tree.column("product", width=200)
+        self.purchase_history_tree.column("quantity", width=70)
+        self.purchase_history_tree.column("price", width=70)
+        self.purchase_history_tree.column("total", width=70)
+        self.purchase_history_tree.column("date", width=150)
+        
+        # Add scrollbar
+        purchase_scrollbar = ttk.Scrollbar(self.purchase_history_frame, orient=tk.VERTICAL, 
+                                         command=self.purchase_history_tree.yview)
+        self.purchase_history_tree.configure(yscrollcommand=purchase_scrollbar.set)
+        
+        # Pack widgets
+        self.purchase_history_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        purchase_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        
         # Create Products Frame
         self.products_frame = ttk.LabelFrame(main_frame, text="Available Products", padding="10")
         self.products_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
@@ -208,6 +247,9 @@ class VendingMachineApp:
             messagebox.showinfo("Success", f"Welcome, {result['username']}!")
             # Show logout button after successful login
             self.logout_frame.pack(pady=5)
+            
+            # Hide purchase history frame if it was visible
+            self.purchase_history_frame.pack_forget()
         else:
             messagebox.showerror("Error", result['message'])
     
@@ -221,6 +263,8 @@ class VendingMachineApp:
             self.logout_frame.pack_forget()
             # Clear phone entry field
             self.phone_entry.delete(0, tk.END)
+            # Hide purchase history frame if it was visible
+            self.purchase_history_frame.pack_forget()
         else:
             messagebox.showerror("Error", result['message'])
     
@@ -300,6 +344,80 @@ class VendingMachineApp:
                 font=("Arial", 12)
             )
             error_label.pack(pady=20)
+    
+    def request_purchase_history(self):
+        """Request the current user's purchase history"""
+        current_user = self.user_manager.get_current_user()
+        if not current_user:
+            messagebox.showerror("Error", "No user is logged in")
+            return
+        
+        user_id = current_user.get('id')
+        if not user_id:
+            messagebox.showerror("Error", "Invalid user information")
+            return
+        
+        # Show loading message in purchase history frame
+        self.purchase_history_tree.delete(*self.purchase_history_tree.get_children())
+        self.purchase_history_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        
+        # Loading indicator
+        loading_item = self.purchase_history_tree.insert("", "end", values=("Loading purchase history...", "", "", "", ""))
+        
+        # Request purchase history via MQTT
+        success = self.mqtt_client.request_user_purchase_history(user_id)
+        
+        if not success:
+            self.purchase_history_tree.delete(*self.purchase_history_tree.get_children())
+            self.purchase_history_tree.insert("", "end", values=("Failed to request purchase history", "", "", "", ""))
+    
+    def handle_purchase_history_update(self, user_id, purchase_history):
+        """Handle purchase history data received from MQTT"""
+        try:
+            # Clear existing data
+            self.purchase_history_tree.delete(*self.purchase_history_tree.get_children())
+            
+            current_user = self.user_manager.get_current_user()
+            if not current_user or str(current_user.get('id')) != str(user_id):
+                # The history is not for the current user, ignore it
+                return
+            
+            if not purchase_history:
+                # No purchase history
+                self.purchase_history_tree.insert("", "end", values=("No purchase history found", "", "", "", ""))
+                return
+            
+            # Populate treeview with purchase history data
+            for purchase in purchase_history:
+                # Format date (from ISO format to more readable format)
+                try:
+                    timestamp = purchase.get('timestamp', '')
+                    date_parts = timestamp.split('T')
+                    date = date_parts[0]
+                    time = date_parts[1].split('.')[0] if '.' in date_parts[1] else date_parts[1]
+                    formatted_date = f"{date} {time}"
+                except:
+                    formatted_date = purchase.get('timestamp', '')
+                
+                # Insert into treeview
+                self.purchase_history_tree.insert(
+                    "", "end", 
+                    values=(
+                        purchase.get('product_name', ''),
+                        purchase.get('quantity', ''),
+                        f"¥{purchase.get('price', 0):.2f}",
+                        f"¥{purchase.get('total_amount', 0):.2f}",
+                        formatted_date
+                    )
+                )
+            
+            # Make sure the frame is visible
+            self.purchase_history_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+            
+        except Exception as e:
+            logger.error(f"Error handling purchase history: {e}", exc_info=True)
+            self.purchase_history_tree.delete(*self.purchase_history_tree.get_children())
+            self.purchase_history_tree.insert("", "end", values=(f"Error: {str(e)}", "", "", "", ""))
     
     def handle_inventory_update(self, inventory_data):
         """Handle inventory update from MQTT"""

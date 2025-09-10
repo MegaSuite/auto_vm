@@ -41,6 +41,9 @@ class MQTTClient:
         self.inventory_update_topic = f"vending/machine/{self.machine_id}/inventory/update"
         self.inventory_request_topic = f"vending/machine/{self.machine_id}/inventory/request"
         self.purchase_event_topic = f"vending/machine/{self.machine_id}/purchase"
+        # Add purchase history topics
+        self.purchase_history_request_topic_prefix = f"vending/machine/{self.machine_id}/user/"
+        self.purchase_history_response_topic_prefix = f"vending/machine/{self.machine_id}/user/"
         
     def connect(self):
         """Connect to the MQTT broker"""
@@ -141,6 +144,10 @@ class MQTTClient:
             elif topic.startswith("vending/broadcast"):
                 logger.info(f"Received broadcast message on topic: {topic}")
                 self.handle_broadcast(topic, payload)
+            # Handle purchase history response
+            elif topic.startswith(self.purchase_history_response_topic_prefix) and topic.endswith("/purchase/history/response"):
+                logger.info(f"Received purchase history response message")
+                self.handle_purchase_history_response(topic, payload)
             else:
                 logger.info(f"Received unhandled message on topic: {topic}")
             
@@ -244,3 +251,63 @@ class MQTTClient:
     def set_inventory_callback(self, callback):
         """Set callback function to be called when inventory data is received"""
         self.inventory_callback = callback
+
+    def request_user_purchase_history(self, user_id):
+        """Request purchase history for a specific user"""
+        if not self.connected:
+            logger.warning("Cannot request purchase history: Not connected to MQTT broker")
+            return False
+            
+        if not user_id:
+            logger.warning("Cannot request purchase history: No user ID provided")
+            return False
+            
+        try:
+            logger.info(f"Requesting purchase history for user ID: {user_id}")
+            
+            # Construct the topic for the specific user
+            topic = f"{self.purchase_history_request_topic_prefix}{user_id}/purchase/history/request"
+            
+            # Empty payload as the request is identified by the topic
+            payload = "{}"
+            
+            result = self.client.publish(topic, payload, qos=1)
+            if result.rc == mqtt.MQTT_ERR_SUCCESS:
+                logger.info(f"Purchase history request sent for user ID: {user_id}")
+                return True
+            else:
+                logger.error(f"Failed to request purchase history: {result.rc}")
+                return False
+        except Exception as e:
+            logger.error(f"Error requesting purchase history: {e}")
+            return False
+    
+    def handle_purchase_history_response(self, topic, payload):
+        """Handle purchase history response from master"""
+        try:
+            # Extract user ID from topic
+            # Format: vending/machine/{machine_id}/user/{user_id}/purchase/history/response
+            topic_parts = topic.split('/')
+            if len(topic_parts) >= 5:
+                user_id = topic_parts[4]  # Index 4 should be the user ID
+                
+                # Parse purchase history data
+                purchase_history = json.loads(payload)
+                logger.info(f"Received purchase history for user ID {user_id}: {len(purchase_history)} records")
+                
+                # Notify subscribers (observers) about the purchase history update
+                if hasattr(self, 'purchase_history_callback') and callable(self.purchase_history_callback):
+                    self.purchase_history_callback(user_id, purchase_history)
+                else:
+                    logger.warning("No purchase history callback registered to handle purchase history data")
+            else:
+                logger.warning(f"Invalid topic format for purchase history response: {topic}")
+                
+        except json.JSONDecodeError:
+            logger.error("Invalid JSON in purchase history response")
+        except Exception as e:
+            logger.error(f"Error handling purchase history response: {e}")
+    
+    def set_purchase_history_callback(self, callback):
+        """Set callback function to be called when purchase history data is received"""
+        self.purchase_history_callback = callback

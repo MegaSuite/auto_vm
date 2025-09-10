@@ -5,17 +5,42 @@
 
 ## 运行要求
 - Python 3.8或更高版本
-- 运行时会自动安装所需依赖
+- 需要创建虚拟环境并安装依赖
 
 ## 如何运行
 
-### Windows系统
+### 安装依赖
+```bash
+# 创建并激活虚拟环境（必须）
+python -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+# 或者在Windows上:
+# .venv\Scripts\activate
+
+# 安装依赖
+pip install -r requirements.txt
+```
+
+### 运行应用
+```bash
+# 确保已激活虚拟环境
+source .venv/bin/activate  # Linux/Mac
+# 或者在Windows上:
+# .venv\Scripts\activate
+
+# 运行程序
+python main.py
+```
+
+### 快速启动脚本
+
+#### Windows系统
 双击`run.bat`文件或在命令提示符中运行:
 ```
 run.bat
 ```
 
-### Linux/Mac系统
+#### Linux/Mac系统
 在终端中运行:
 ```
 ./run.sh
@@ -47,3 +72,4 @@ api_url = http://localhost:8000/api  # Master节点API地址
 - 售货机状态监控
 - 商品展示：通过MQTT协议获取并显示售货机中可用的商品，包括名称、库存数量和价格
 - 商品购买：已登录用户可以购买商品，购买事件通过MQTT发送至管理后台
+- 购买历史：显示当前登录用户的所有购买记录

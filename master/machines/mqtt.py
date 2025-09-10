@@ -21,6 +21,7 @@ INVENTORY_UPDATE_TOPIC = "vending/machine/+/inventory/update"  # + 是通配符�
 INVENTORY_REQUEST_TOPIC = "vending/machine/+/inventory/request"
 MACHINE_STATUS_TOPIC = "vending/machine/+/status"
 PURCHASE_EVENT_TOPIC = "vending/machine/+/purchase"
+USER_PURCHASE_HISTORY_REQUEST_TOPIC = "vending/machine/+/user/+/purchase/history/request"  # 第一个+是机器ID，第二个+是用户ID
 
 # MQTT客户端实例
 client = None
@@ -34,6 +35,7 @@ def on_connect(client, userdata, flags, rc):
         client.subscribe(INVENTORY_REQUEST_TOPIC)
         client.subscribe(MACHINE_STATUS_TOPIC)
         client.subscribe(PURCHASE_EVENT_TOPIC)  # 订阅购买事件主题
+        client.subscribe(USER_PURCHASE_HISTORY_REQUEST_TOPIC)  # 订阅用户购买历史请求主题
     else:
         logger.error(f"MQTT连接失败，返回码：{rc}")
 
@@ -64,6 +66,12 @@ def on_message(client, userdata, msg):
             # 处理购买事件
             elif topic.endswith('/purchase'):
                 handle_purchase_event(machine_id, payload)
+                
+            # 处理用户购买历史请求
+            elif '/user/' in topic and topic.endswith('/purchase/history/request'):
+                # 从主题中提取用户ID，格式为：vending/machine/{machine_id}/user/{user_id}/purchase/history/request
+                user_id = topic_parts[4]
+                handle_user_purchase_history_request(machine_id, user_id)
     except Exception as e:
         logger.error(f"处理MQTT消息时出错: {str(e)}")
 
@@ -257,3 +265,46 @@ def stop_mqtt_client():
         client.loop_stop()
         client.disconnect()
         logger.info("MQTT客户端已停止")
+
+def handle_user_purchase_history_request(machine_id, user_id):
+    """处理用户购买历史请求"""
+    try:
+        logger.info(f"处理用户购买历史请求: 机器ID={machine_id}, 用户ID={user_id}")
+        
+        # 确认机器存在
+        machine = Machine.objects.filter(machine_id=machine_id, is_deleted=False).first()
+        if not machine:
+            logger.warning(f"找不到售货机: {machine_id}")
+            return
+        
+        # 确认用户存在
+        user = User.objects.filter(id=user_id, is_deleted=False).first()
+        if not user:
+            logger.warning(f"找不到用户: {user_id}")
+            return
+        
+        # 获取该用户的所有购买记录
+        purchases = Purchase.objects.filter(user=user).order_by('-timestamp')
+        
+        # 构建购买历史数据
+        purchase_history = []
+        for purchase in purchases:
+            purchase_history.append({
+                'purchase_id': purchase.id,
+                'product_id': purchase.product.id,
+                'product_name': purchase.product.name,
+                'machine_id': purchase.machine.machine_id,
+                'machine_address': purchase.machine.address,
+                'quantity': purchase.quantity,
+                'price': float(purchase.price),
+                'total_amount': float(purchase.total_amount),
+                'timestamp': purchase.timestamp.isoformat()
+            })
+        
+        # 发布购买历史数据
+        response_topic = f"vending/machine/{machine_id}/user/{user_id}/purchase/history/response"
+        client.publish(response_topic, json.dumps(purchase_history))
+        logger.info(f"已发送用户购买历史数据到: {response_topic}, 共{len(purchase_history)}条记录")
+        
+    except Exception as e:
+        logger.error(f"处理用户购买历史请求时出错: {str(e)}")

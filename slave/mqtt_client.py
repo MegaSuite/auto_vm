@@ -155,7 +155,15 @@ class MQTTClient:
             logger.error(f"Error handling message: {e}", exc_info=True)
     
     def publish_status(self, status):
-        """Publish machine status"""
+        """
+        Publish machine status to the MQTT broker
+        
+        This function is called:
+        1. Initially when the application starts
+        2. Periodically every 5 seconds as configured in main.py
+        3. When user manually updates status from UI
+        4. When application is closing
+        """
         if not self.connected:
             logger.warning("Cannot publish status: Not connected to MQTT broker")
             return False
@@ -311,3 +319,32 @@ class MQTTClient:
     def set_purchase_history_callback(self, callback):
         """Set callback function to be called when purchase history data is received"""
         self.purchase_history_callback = callback
+    
+    def handle_status_update(self, payload):
+        """Handle status update from master"""
+        try:
+            # Parse status data
+            status_data = json.loads(payload)
+            logger.info(f"Received status update: {status_data}")
+            
+            # Extract status from the payload
+            if 'status' in status_data:
+                status = status_data['status']
+                logger.info(f"Machine status updated to: {status}")
+                
+                # Notify subscribers (observers) about the status update
+                if hasattr(self, 'status_callback') and callable(self.status_callback):
+                    self.status_callback(status)
+                else:
+                    logger.warning("No status callback registered to handle status update")
+            else:
+                logger.warning("Status update message does not contain 'status' field")
+            
+        except json.JSONDecodeError:
+            logger.error("Invalid JSON in status update")
+        except Exception as e:
+            logger.error(f"Error handling status update: {e}")
+    
+    def set_status_callback(self, callback):
+        """Set callback function to be called when status update is received"""
+        self.status_callback = callback

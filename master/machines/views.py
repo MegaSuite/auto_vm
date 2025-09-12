@@ -141,10 +141,26 @@ def machine_edit(request, pk):
     machine = get_object_or_404(Machine, pk=pk, is_deleted=False)
     
     if request.method == 'POST':
+        # 记录旧状态
+        old_status = machine.status
+        
         form = MachineForm(request.POST, instance=machine)
         if form.is_valid():
-            form.save()
-            messages.success(request, f'售货机 {machine.machine_id} 更新成功！')
+            updated_machine = form.save()
+            
+            # 检查状态是否改变，如果改变则通过MQTT发送状态命令
+            if updated_machine.status != old_status:
+                try:
+                    success = mqtt.publish_machine_status(updated_machine.machine_id, updated_machine.status)
+                    if success:
+                        messages.success(request, f'售货机 {machine.machine_id} 更新成功！状态命令已发送。')
+                    else:
+                        messages.warning(request, f'售货机 {machine.machine_id} 更新成功，但状态命令发送失败，请检查MQTT连接。')
+                except Exception as e:
+                    messages.error(request, f'售货机 {machine.machine_id} 更新成功，但状态命令发送出错: {str(e)}')
+            else:
+                messages.success(request, f'售货机 {machine.machine_id} 更新成功！')
+                
             return redirect('machine_list')
     else:
         form = MachineForm(instance=machine)

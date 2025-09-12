@@ -38,12 +38,22 @@ class MQTTClient:
         
         # Define topics
         self.status_topic = f"vending/machine/{self.machine_id}/status"
+        self.status_command_topic = f"vending/machine/{self.machine_id}/status/command"
         self.inventory_update_topic = f"vending/machine/{self.machine_id}/inventory/update"
         self.inventory_request_topic = f"vending/machine/{self.machine_id}/inventory/request"
         self.purchase_event_topic = f"vending/machine/{self.machine_id}/purchase"
         # Add purchase history topics
         self.purchase_history_request_topic_prefix = f"vending/machine/{self.machine_id}/user/"
         self.purchase_history_response_topic_prefix = f"vending/machine/{self.machine_id}/user/"
+        
+        # Callbacks for UI updates
+        self.inventory_callback = None
+        self.purchase_history_callback = None
+        self.status_command_callback = None
+        
+        # Current machine status
+        self.current_status = "active"
+        self.status_reporting_active = True
         
     def connect(self):
         """Connect to the MQTT broker"""
@@ -99,6 +109,10 @@ class MQTTClient:
             logger.info(f"Subscribing specifically to: {inventory_response_topic}")
             self.client.subscribe(inventory_response_topic)
             
+            # Subscribe specifically to status command topic
+            logger.info(f"Subscribing specifically to: {self.status_command_topic}")
+            self.client.subscribe(self.status_command_topic)
+            
             # Publish initial status
             self.publish_status("active")
         else:
@@ -141,6 +155,9 @@ class MQTTClient:
             elif topic == self.inventory_request_topic:
                 logger.info("Received inventory request message")
                 self.handle_inventory_request()
+            elif topic == f"vending/machine/{self.machine_id}/status/command":
+                logger.info("Received status command message")
+                self.handle_status_command(payload)
             elif topic.startswith("vending/broadcast"):
                 logger.info(f"Received broadcast message on topic: {topic}")
                 self.handle_broadcast(topic, payload)
@@ -169,6 +186,9 @@ class MQTTClient:
             return False
             
         try:
+            # Update internal status
+            self.current_status = status
+            
             payload = json.dumps({
                 "machine_id": self.machine_id,
                 "status": status,
@@ -259,6 +279,45 @@ class MQTTClient:
     def set_inventory_callback(self, callback):
         """Set callback function to be called when inventory data is received"""
         self.inventory_callback = callback
+    
+    def set_status_command_callback(self, callback):
+        """Set callback function to be called when a status command is received"""
+        self.status_command_callback = callback
+        
+    def handle_status_command(self, payload):
+        """Handle status command from master"""
+        try:
+            # Parse status command data
+            status_data = json.loads(payload)
+            new_status = status_data.get('status')
+            
+            if not new_status:
+                logger.warning("Received status command without status value")
+                return
+                
+            logger.info(f"Received status command: {new_status}")
+            
+            # Update internal status
+            self.current_status = new_status
+            
+            # Control status reporting based on received command
+            if new_status == "active":
+                self.status_reporting_active = True
+                logger.info("Status reporting activated")
+            else:
+                self.status_reporting_active = False
+                logger.info("Status reporting deactivated")
+            
+            # Notify subscribers (observers) about the status command
+            if hasattr(self, 'status_command_callback') and callable(self.status_command_callback):
+                self.status_command_callback(new_status)
+            else:
+                logger.warning("No status command callback registered to handle status command")
+            
+        except json.JSONDecodeError:
+            logger.error("Invalid JSON in status command")
+        except Exception as e:
+            logger.error(f"Error handling status command: {e}")
 
     def request_user_purchase_history(self, user_id):
         """Request purchase history for a specific user"""

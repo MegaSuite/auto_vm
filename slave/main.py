@@ -434,6 +434,9 @@ class VendingMachineApp:
         # Set callback for purchase history
         self.mqtt_client.set_purchase_history_callback(self.handle_purchase_history_update)
         
+        # Set callback for status commands
+        self.mqtt_client.set_status_command_callback(self.handle_status_command)
+        
         # Initialize user manager
         self.user_manager = UserManager(self.api_client)
         
@@ -503,22 +506,16 @@ class VendingMachineApp:
         ttk.Label(machine_frame, text="位置:", font=(ModernUI.FONT_FAMILY, ModernUI.FONT_SIZES["medium"])).grid(row=1, column=0, sticky=tk.W, pady=8)
         ttk.Label(machine_frame, text=self.address, font=(ModernUI.FONT_FAMILY, ModernUI.FONT_SIZES["medium"], "bold")).grid(row=1, column=1, sticky=tk.W, pady=8)
         
-        # 状态控制
+        # 状态显示（只读）
         ttk.Label(machine_frame, text="状态:", font=(ModernUI.FONT_FAMILY, ModernUI.FONT_SIZES["medium"])).grid(row=2, column=0, sticky=tk.W, pady=8)
-        self.status_var = tk.StringVar()
-        status_combo = ttk.Combobox(machine_frame, textvariable=self.status_var)
-        status_combo['values'] = ('active', 'inactive', 'maintenance', 'error')
-        status_combo.current(0)
-        status_combo.grid(row=2, column=1, sticky=tk.W, pady=8)
-        
-        # 更新状态按钮
-        update_btn = ModernButton(
+        self.status_var = tk.StringVar(value="active")
+        self.status_label = ttk.Label(
             machine_frame, 
-            text="更新状态", 
-            command=lambda: self.mqtt_client.publish_status(self.status_var.get()),
-            style="primary"
+            textvariable=self.status_var,
+            font=(ModernUI.FONT_FAMILY, ModernUI.FONT_SIZES["medium"], "bold"),
+            foreground=ModernUI.PRIMARY_COLOR
         )
-        update_btn.grid(row=2, column=2, padx=10, pady=8)
+        self.status_label.grid(row=2, column=1, sticky=tk.W, pady=8)
         
         # 创建用户管理容器
         self.user_container_frame = ttk.LabelFrame(right_panel, text="用户管理", padding="15")
@@ -980,26 +977,60 @@ class VendingMachineApp:
     def on_closing(self):
         """处理窗口关闭事件"""
         if messagebox.askyesno("退出", "您想要退出吗?"):
-            # 发送离线状态
-            self.mqtt_client.publish_status("inactive")
-            # 断开MQTT连接
-            self.mqtt_client.disconnect()
-        # 关闭窗口
-        self.root.destroy()
+            try:
+                # 无论当前状态如何，都发送inactive状态
+                logger.info("发送inactive状态并断开连接")
+                # 临时激活状态报告以确保发送inactive状态
+                self.mqtt_client.status_reporting_active = True
+                self.mqtt_client.publish_status("inactive")
+                # 断开MQTT连接
+                self.mqtt_client.disconnect()
+            except Exception as e:
+                logger.error(f"关闭时错误: {str(e)}")
+                
+            # 关闭窗口
+            self.root.destroy()
+        # 如果用户取消，不执行任何操作
         
     def setup_periodic_status_reporting(self):
         """设置每5秒报告一次状态"""
         def report_status():
-            # 从状态下拉框获取当前状态
-            current_status = self.status_var.get()
-            # 发布状态
-            self.mqtt_client.publish_status(current_status)
+            # 检查是否应该继续报告状态
+            if self.mqtt_client.status_reporting_active:
+                # 获取当前状态
+                current_status = self.mqtt_client.current_status
+                # 发布状态
+                self.mqtt_client.publish_status(current_status)
+                logger.info(f"发送定期状态报告: {current_status}")
+            else:
+                logger.info("状态报告已暂停，当前状态为: " + self.mqtt_client.current_status)
+                
             # 安排5秒后的下一次状态报告
             self.root.after(5000, report_status)
             
         # 开始第一个状态报告周期
         self.root.after(5000, report_status)
         logger.info("已启动定期状态报告（每5秒）")
+        
+    def handle_status_command(self, status):
+        """处理来自Master的状态命令"""
+        logger.info(f"收到状态命令: {status}")
+        
+        # 更新UI显示
+        self.status_var.set(status)
+        
+        # 根据状态更改标签颜色
+        if status == "active":
+            self.status_label.configure(foreground=ModernUI.SECONDARY_COLOR)  # 绿色
+        elif status == "inactive":
+            self.status_label.configure(foreground=ModernUI.DARK)  # 灰色
+        elif status == "maintenance":
+            self.status_label.configure(foreground=ModernUI.WARNING_COLOR)  # 橙色
+        elif status == "error":
+            self.status_label.configure(foreground=ModernUI.ACCENT_COLOR)  # 红色
+        
+        # 显示状态变化提示
+        messagebox.showinfo("状态更新", f"售货机状态已更改为: {status}")
 
     def load_products(self):
         """通过MQTT请求产品信息"""

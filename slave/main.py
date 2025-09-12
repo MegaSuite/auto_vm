@@ -13,6 +13,7 @@ from config_manager import ConfigManager
 from mqtt_client import MQTTClient
 from api_client import APIClient
 from user_manager import UserManager
+from toast_notification import show_toast
 
 # Configure logging
 logging.basicConfig(
@@ -780,7 +781,8 @@ class VendingMachineApp:
         result = self.user_manager.verify_user(phone)
         if result['success']:
             self.current_user_label.config(text=f"欢迎回来: {result['username']}")
-            messagebox.showinfo("成功", f"欢迎, {result['username']}!")
+            # 使用浮窗提示替代弹窗
+            show_toast(self.root, f"欢迎, {result['username']}!", message_type="success")
             
             # 切换层: 隐藏认证按钮，显示用户信息
             self.auth_buttons_frame.pack_forget()
@@ -803,7 +805,8 @@ class VendingMachineApp:
         result = self.user_manager.logout_user()
         if result['success']:
             self.current_user_label.config(text="未登录")
-            messagebox.showinfo("成功", "成功退出登录!")
+            # 使用浮窗提示替代弹窗
+            show_toast(self.root, "成功退出登录!", message_type="success")
             
             # 切换层: 隐藏所有用户相关框架，显示认证按钮
             self.info_frame.pack_forget()
@@ -918,7 +921,8 @@ class VendingMachineApp:
             
         result = self.user_manager.register_user(username, phone)
         if result['success']:
-            messagebox.showinfo("成功", "用户注册成功!")
+            # 使用浮窗提示替代弹窗
+            show_toast(self.root, "用户注册成功!", message_type="success")
             
             # 关闭对话框
             dialog.destroy()
@@ -956,7 +960,8 @@ class VendingMachineApp:
         if messagebox.askyesno("确认", f"您确定要删除您的账户 ({username}) 吗?"):
             result = self.user_manager.delete_user(phone)
             if result['success']:
-                messagebox.showinfo("成功", "您的账户已成功删除!")
+                # 使用浮窗提示替代弹窗
+                show_toast(self.root, "您的账户已成功删除!", message_type="success")
                 
                 # 更新UI - 用户已删除，所以注销他们
                 self.current_user_label.config(text="未登录")
@@ -1029,8 +1034,8 @@ class VendingMachineApp:
         elif status == "error":
             self.status_label.configure(foreground=ModernUI.ACCENT_COLOR)  # 红色
         
-        # 显示状态变化提示
-        messagebox.showinfo("状态更新", f"售货机状态已更改为: {status}")
+        # 使用浮窗提示替代弹窗
+        show_toast(self.root, f"售货机状态已更改为: {status}", message_type="info")
 
     def load_products(self):
         """通过MQTT请求产品信息"""
@@ -1284,12 +1289,14 @@ class VendingMachineApp:
         # 检查用户是否已登录
         current_user = self.user_manager.get_current_user()
         if not current_user:
-            messagebox.showwarning("需要登录", "请登录以购买产品")
+            # 使用浮窗提示替代弹窗
+            show_toast(self.root, "请登录以购买产品", message_type="warning")
             return
         
         # 检查是否有可用数量
         if product['quantity'] <= 0:
-            messagebox.showwarning("缺货", "该产品当前缺货")
+            # 使用浮窗提示替代弹窗
+            show_toast(self.root, "该产品当前缺货", message_type="warning")
             return
         
         # 显示确认对话框
@@ -1307,7 +1314,8 @@ class VendingMachineApp:
                 result = self.mqtt_client.client.publish(purchase_topic, json.dumps(purchase_data), qos=1)
                 
                 if result.rc == mqtt.MQTT_ERR_SUCCESS:
-                    messagebox.showinfo("购买成功", f"您已购买 {product['product_name']}")
+                    # 使用浮窗提示替代弹窗
+                    show_toast(self.root, f"您已购买 {product['product_name']}", message_type="success")
                     
                     # 购买后请求更新的库存
                     self.mqtt_client.request_inventory()
@@ -1315,6 +1323,7 @@ class VendingMachineApp:
                     # 购买后自动刷新购买历史
                     self.request_purchase_history()
                 else:
+                    # 错误信息保留弹窗，因为这是需要用户注意的错误
                     messagebox.showerror("购买失败", "处理购买失败。请再试一次。")
             except Exception as e:
                 logger.error(f"购买错误: {e}")

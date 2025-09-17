@@ -22,9 +22,4 @@ urlpatterns = [
     
     # API接口
     path('api/count/', views.machine_count_api, name='machine_count_api'),
-    
-    # MQTT API接口
-    path('api/mqtt/inventory/update/', views.mqtt_inventory_update_api, name='mqtt_inventory_update_api'),
-    path('api/mqtt/inventory/request/<str:machine_id>/', views.mqtt_inventory_request_api, name='mqtt_inventory_request_api'),
-    path('api/mqtt/purchase/', views.mqtt_purchase_api, name='mqtt_purchase_api'),
 ]

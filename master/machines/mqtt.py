@@ -10,7 +10,7 @@ from users.models import User
 logger = logging.getLogger(__name__)
 
 # MQTT配置
-MQTT_BROKER = getattr(settings, 'MQTT_BROKER', 'localhost')
+MQTT_BROKER = getattr(settings, 'MQTT_BROKER', '23.140.140.169')
 MQTT_PORT = getattr(settings, 'MQTT_PORT', 9000)
 MQTT_USERNAME = getattr(settings, 'MQTT_USERNAME', 'admin')
 MQTT_PASSWORD = getattr(settings, 'MQTT_PASSWORD', 'admin')

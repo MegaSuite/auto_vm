@@ -14,8 +14,6 @@ from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-ROOT_DIR = BASE_DIR.parent  # This points to the auto_vm root directory
-
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
@@ -81,7 +79,7 @@ WSGI_APPLICATION = 'vendingmanager.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': ROOT_DIR / 'db.sqlite3',  # Using the database in the root directory
+        'NAME': BASE_DIR / 'db.sqlite3',  # Using the database in the root directory
     }
 }
 
@@ -128,7 +126,7 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # MQTT Configuration
-MQTT_BROKER = 'localhost'
+MQTT_BROKER = '23.140.140.169'
 MQTT_PORT = 9000
 MQTT_USERNAME = 'admin'
 MQTT_PASSWORD = 'admin'

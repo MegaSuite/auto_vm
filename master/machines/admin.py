@@ -1,5 +1,23 @@
 from django.contrib import admin
-from .models import Machine, Inventory, Purchase
+from .models import Machine, Inventory, Purchase, Notification
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ['machine_id', 'notification_type', 'message', 'created_at', 'is_read']
+    list_filter = ['notification_type', 'is_read', 'created_at']
+    search_fields = ['machine_id', 'message']
+    readonly_fields = ['created_at']
+    list_per_page = 20
+    actions = ['mark_as_read', 'mark_as_unread']
+    
+    def mark_as_read(self, request, queryset):
+        queryset.update(is_read=True)
+    mark_as_read.short_description = "将选中的通知标记为已读"
+    
+    def mark_as_unread(self, request, queryset):
+        queryset.update(is_read=False)
+    mark_as_unread.short_description = "将选中的通知标记为未读"
 
 
 @admin.register(Machine)

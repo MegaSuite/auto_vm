@@ -265,3 +265,93 @@ def inventory_delete(request, machine_pk, inventory_pk):
     inventory.delete()
     messages.success(request, f'商品 {product_name} 已从售货机 {machine.machine_id} 移除！')
     return redirect('inventory_list', machine_pk=machine.pk)
+
+
+# 通知API接口
+@api_view(['GET'])
+def get_notifications(request):
+    """获取所有通知"""
+    from .models import Notification
+    
+    # 获取最近100条通知
+    notifications = Notification.objects.all().order_by('-created_at')[:100]
+    
+    # 构建响应数据
+    data = []
+    for notification in notifications:
+        data.append({
+            'id': notification.id,
+            'machine_id': notification.machine_id,
+            'type': notification.notification_type,
+            'message': notification.message,
+            'created_at': notification.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            'is_read': notification.is_read
+        })
+    
+    return Response(data)
+
+
+@api_view(['GET'])
+def get_unread_notifications_count(request):
+    """获取未读通知数量"""
+    from .models import Notification
+    
+    count = Notification.objects.filter(is_read=False).count()
+    return Response({'unread_count': count})
+
+
+@api_view(['POST'])
+def mark_notifications_as_read(request):
+    """将所有通知标记为已读"""
+    from .models import Notification
+    
+    Notification.objects.filter(is_read=False).update(is_read=True)
+    return Response({'status': 'success', 'message': '所有通知已标记为已读'})
+
+
+@api_view(['POST'])
+def mark_notification_as_read(request, notification_id):
+    """将单个通知标记为已读"""
+    from .models import Notification
+    
+    try:
+        notification = Notification.objects.get(id=notification_id)
+        notification.is_read = True
+        notification.save()
+        return Response({'status': 'success', 'message': '通知已标记为已读'})
+    except Notification.DoesNotExist:
+        return Response(
+            {'status': 'error', 'message': '通知不存在'}, 
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+
+@api_view(['GET'])
+def get_machine_statuses(request):
+    """获取所有售货机的最新状态"""
+    machines = Machine.objects.filter(is_deleted=False)
+    
+    # 构建响应数据
+    data = []
+    for machine in machines:
+        # 获取状态显示文本
+        status_display = ''
+        if machine.status == 'active':
+            status_display = '在线'
+        elif machine.status == 'inactive':
+            status_display = '离线'
+        elif machine.status == 'maintenance':
+            status_display = '维护中'
+        elif machine.status == 'error':
+            status_display = '故障'
+            
+        data.append({
+            'id': machine.id,
+            'machine_id': machine.machine_id,
+            'status': machine.status,
+            'status_display': status_display,
+            'is_online': machine.is_online,
+            'last_heartbeat': machine.last_heartbeat.strftime('%Y-%m-%d %H:%M:%S') if machine.last_heartbeat else None
+        })
+    
+    return Response(data)

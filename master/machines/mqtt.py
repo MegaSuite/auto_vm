@@ -158,7 +158,19 @@ def handle_machine_status(machine_id, payload):
         
         # 更新机器状态
         status = data.get('status')
+        previous_status = machine.status
         if status:
+            # 检查状态变化
+            if previous_status != status:
+                # 如果从离线变为在线
+                if previous_status == 'inactive' and status == 'active':
+                    create_notification(machine_id, 'online', f"售货机 {machine_id} 已上线")
+                    logger.info(f"售货机上线通知: {machine_id}")
+                # 如果从在线变为离线    
+                elif previous_status == 'active' and status == 'inactive':
+                    create_notification(machine_id, 'offline', f"售货机 {machine_id} 已离线")
+                    logger.info(f"售货机离线通知: {machine_id}")
+                
             machine.status = status
             # 更新最后心跳时间
             machine.last_heartbeat = timezone.now()
@@ -169,6 +181,20 @@ def handle_machine_status(machine_id, payload):
         logger.error(f"无效的JSON数据: {payload}")
     except Exception as e:
         logger.error(f"处理机器状态更新时出错: {str(e)}")
+
+def create_notification(machine_id, notification_type, message):
+    """创建一条通知"""
+    from .models import Notification
+    
+    try:
+        Notification.objects.create(
+            machine_id=machine_id,
+            notification_type=notification_type,
+            message=message
+        )
+        logger.info(f"已创建通知: {machine_id} - {notification_type} - {message}")
+    except Exception as e:
+        logger.error(f"创建通知时出错: {str(e)}")
 
 def handle_purchase_event(machine_id, payload):
     """处理购买事件"""
@@ -453,7 +479,7 @@ def handle_user_purchase_history_request(machine_id, user_id):
             except Exception as e:
                 logger.error(f"临时MQTT客户端发送购买历史失败: {str(e)}")
         else:
-            # 使用现有连接发送
+                # 使用现有连接发送
             client.publish(response_topic, json.dumps(purchase_history), qos=1)
             logger.info(f"已发送用户购买历史数据到: {response_topic}, 共{len(purchase_history)}条记录")
         

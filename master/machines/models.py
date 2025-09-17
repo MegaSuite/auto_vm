@@ -4,6 +4,44 @@ from products.models import Product
 from users.models import User
 
 
+class Notification(models.Model):
+    """机器状态通知模型"""
+    NOTIFICATION_TYPE_CHOICES = [
+        ('online', '上线'),
+        ('offline', '离线'),
+    ]
+    
+    machine_id = models.CharField(
+        max_length=50, 
+        verbose_name="售货机ID"
+    )
+    notification_type = models.CharField(
+        max_length=20,
+        choices=NOTIFICATION_TYPE_CHOICES,
+        verbose_name="通知类型"
+    )
+    message = models.CharField(
+        max_length=255,
+        verbose_name="通知消息"
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True, 
+        verbose_name="创建时间"
+    )
+    is_read = models.BooleanField(
+        default=False, 
+        verbose_name="是否已读"
+    )
+    
+    class Meta:
+        verbose_name = "通知"
+        verbose_name_plural = "通知管理"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.machine_id} - {self.get_notification_type_display()} - {self.created_at.strftime('%Y-%m-%d %H:%M:%S')}"
+
+
 class Machine(models.Model):
     """售货机模型"""
     machine_id = models.CharField(

@@ -53,30 +53,20 @@
                     </thead>
                     <tbody>
                         {% for machine in page_obj %}
-                        <tr>
+                        <tr id="machine-row-{{ machine.id }}">
                             <td>
                                 <strong>{{ machine.machine_id }}</strong>
                             </td>
                             <td>{{ machine.address }}</td>
                             <td>
-                                {% if machine.status == 'active' %}
-                                    <span class="badge bg-success">在线</span>
-                                {% elif machine.status == 'inactive' %}
-                                    <span class="badge bg-secondary">离线</span>
-                                {% elif machine.status == 'maintenance' %}
-                                    <span class="badge bg-warning">维护中</span>
-                                {% elif machine.status == 'error' %}
-                                    <span class="badge bg-danger">故障</span>
-                                {% endif %}
+                                <span id="machine-status-{{ machine.id }}" class="badge {% if machine.status == 'active' %}bg-success{% elif machine.status == 'inactive' %}bg-secondary{% elif machine.status == 'maintenance' %}bg-warning{% elif machine.status == 'error' %}bg-danger{% endif %}">
+                                    {% if machine.status == 'active' %}在线{% elif machine.status == 'inactive' %}离线{% elif machine.status == 'maintenance' %}维护中{% elif machine.status == 'error' %}故障{% endif %}
+                                </span>
                             </td>
-                            <td>
+                            <td id="machine-heartbeat-{{ machine.id }}">
                                 {% if machine.last_heartbeat %}
                                     {{ machine.last_heartbeat|date:"Y-m-d H:i:s" }}
-                                    {% if machine.is_online %}
-                                        <i class="bi bi-circle-fill text-success" title="在线"></i>
-                                    {% else %}
-                                        <i class="bi bi-circle-fill text-secondary" title="离线"></i>
-                                    {% endif %}
+                                    <i id="machine-online-indicator-{{ machine.id }}" class="bi bi-circle-fill {% if machine.is_online %}text-success{% else %}text-secondary{% endif %}" title="{% if machine.is_online %}在线{% else %}离线{% endif %}"></i>
                                 {% else %}
                                     <span class="text-muted">暂无数据</span>
                                 {% endif %}
@@ -149,4 +139,86 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 存储机器状态的全局对象
+    let machineStatuses = {};
+    
+    // 获取售货机状态并更新显示
+    function updateMachineStatuses() {
+        fetch('/machines/api/machine-statuses/')
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(machine => {
+                    // 更新状态徽章
+                    const statusElement = document.getElementById(`machine-status-${machine.id}`);
+                    if (statusElement) {
+                        // 设置新的状态文本
+                        statusElement.textContent = machine.status_display;
+                        
+                        // 更新徽章颜色
+                        statusElement.className = 'badge';
+                        if (machine.status === 'active') {
+                            statusElement.classList.add('bg-success');
+                        } else if (machine.status === 'inactive') {
+                            statusElement.classList.add('bg-secondary');
+                        } else if (machine.status === 'maintenance') {
+                            statusElement.classList.add('bg-warning');
+                        } else if (machine.status === 'error') {
+                            statusElement.classList.add('bg-danger');
+                        }
+                    }
+                    
+                    // 更新心跳时间和在线指示器
+                    const heartbeatElement = document.getElementById(`machine-heartbeat-${machine.id}`);
+                    if (heartbeatElement) {
+                        if (machine.last_heartbeat) {
+                            // 在线指示器
+                            const onlineIndicator = document.getElementById(`machine-online-indicator-${machine.id}`);
+                            if (onlineIndicator) {
+                                onlineIndicator.className = 'bi bi-circle-fill';
+                                if (machine.is_online) {
+                                    onlineIndicator.classList.add('text-success');
+                                    onlineIndicator.title = '在线';
+                                } else {
+                                    onlineIndicator.classList.add('text-secondary');
+                                    onlineIndicator.title = '离线';
+                                }
+                            }
+                            
+                            // 检查是否有状态变化，如果有则高亮显示行
+                            if (machineStatuses[machine.id] && machineStatuses[machine.id].status !== machine.status) {
+                                const row = document.getElementById(`machine-row-${machine.id}`);
+                                if (row) {
+                                    // 添加高亮动画效果
+                                    row.style.transition = 'background-color 1s';
+                                    row.style.backgroundColor = '#fffacd'; // 浅黄色高亮
+                                    
+                                    // 2秒后恢复正常颜色
+                                    setTimeout(() => {
+                                        row.style.backgroundColor = '';
+                                    }, 2000);
+                                }
+                            }
+                        }
+                    }
+                    
+                    // 保存当前状态，用于下次比较
+                    machineStatuses[machine.id] = machine;
+                });
+            })
+            .catch(error => console.error('获取售货机状态出错:', error));
+    }
+    
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化状态
+        updateMachineStatuses();
+        
+        // 每5秒更新一次状态
+        setInterval(updateMachineStatuses, 5000);
+    });
+</script>
 {% endblock %}

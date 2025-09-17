@@ -22,4 +22,13 @@ urlpatterns = [
     
     # API接口
     path('api/count/', views.machine_count_api, name='machine_count_api'),
+    
+    # 通知API接口
+    path('api/notifications/', views.get_notifications, name='get_notifications'),
+    path('api/notifications/unread/', views.get_unread_notifications_count, name='get_unread_notifications_count'),
+    path('api/notifications/mark-read/', views.mark_notifications_as_read, name='mark_notifications_as_read'),
+    path('api/notifications/<int:notification_id>/mark-read/', views.mark_notification_as_read, name='mark_notification_as_read'),
+    
+    # 售货机状态API
+    path('api/machine-statuses/', views.get_machine_statuses, name='get_machine_statuses'),
 ]

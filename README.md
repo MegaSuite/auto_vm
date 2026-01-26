@@ -1,4 +1,3 @@
-````markdown
 # 智能售货机管理系统
 
 基于Django和MQTT协议的智能售货机管理系统，分为Master（管理后台）和Slave（售货机节点）两大核心模块。
@@ -215,5 +214,3 @@ mosquitto_pub -h localhost -t "vending/machine/VM001/inventory/request" -m '{"re
 # 更新状态
 mosquitto_pub -h localhost -t "vending/machine/VM001/status" -m '{"status": "active"}'
 ```
-
-````
